@@ -12,13 +12,13 @@ Si el usuario escribió un curso después de `/avance` (por ejemplo
 `/avance JavaScript` o `/avance 110`), ejecuta:
 
 ```
-node scripts/extraer-clase.js --curso "$ARGUMENTS"
+node src/extraer-clase.js --curso "$ARGUMENTS"
 ```
 
 Si no escribió nada, ejecuta:
 
 ```
-node scripts/extraer-clase.js
+node src/extraer-clase.js
 ```
 
 Ese único comando hace todo el flujo:
@@ -27,8 +27,8 @@ Ese único comando hace todo el flujo:
 2. Detección de la próxima sesión pendiente.
 3. Extracción a `temp/clase-actual.json`.
 4. Generación de `temp/pdf-template.html`.
-5. Generación de `guias-estudio/<NN>-<titulo>.pdf`.
-6. Generación de `guias-estudio/index.html` (resumen + glosario + complemento +
+5. Generación de `output/<NN>-<titulo>.pdf`.
+6. Generación de `output/index.html` (resumen + glosario + complemento +
    quiz de 15 preguntas: 5 básicas, 5 intermedias y 5 avanzadas).
 
 Al terminar imprime las rutas y el enlace `file:///...` del repaso.
@@ -45,20 +45,20 @@ Si el comando falla:
 1. Confirma que existan:
    - `temp/clase-actual.json`
    - `temp/pdf-template.html`
-   - el PDF en `guias-estudio/`
-   - `guias-estudio/index.html`
+   - el PDF en `output/`
+   - `output/index.html`
 2. Lee la línea `[avance] Preguntas del quiz: ...` de la terminal. Si generó
    menos de 15, avísame y revisa si la sesión tenía poco texto.
 3. No reescribas los HTML generados a mano. Si hace falta mejorar el material,
-   edita los generadores de `scripts/lib/` y vuelve a ejecutar el script.
+   edita los generadores de `src/lib/` y vuelve a ejecutar el script.
 
 ## 3. Cierre
 
-- Abre `guias-estudio/index.html` en mi navegador (Windows: `Start-Process` o
+- Abre `output/index.html` en mi navegador (Windows: `Start-Process` o
   `start ""`).
 - Reporta:
   - Ruta exacta del PDF.
-  - Ruta exacta y enlace `file:///...` de `guias-estudio/index.html`.
+  - Ruta exacta y enlace `file:///...` de `output/index.html`.
   - Curso, sesión, fecha/hora y trainer.
   - Resumen de 3 líneas de la clase.
   - Cantidad de preguntas del quiz por nivel.

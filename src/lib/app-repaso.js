@@ -3,7 +3,7 @@
 /**
  * app-repaso.js
  * ------------------------------------------------------------------
- * Genera guias-estudio/index.html: resumen de la sesión, glosario y
+ * Genera output/index.html: resumen de la sesión, glosario y
  * quiz interactivo autocontenido (HTML + CSS + JS, sin dependencias).
  * ------------------------------------------------------------------
  */

@@ -5,7 +5,7 @@ Campers, detecta la próxima sesión pendiente de un curso, extrae todo su
 contenido y genera una guía de estudio en PDF y una app web de repaso con quiz
 interactivo. Todo con un solo comando; OpenCode es opcional.
 
-> Guía paso a paso para instalar y para el uso del día a día: **[GUIA-USO.md](GUIA-USO.md)**.
+> Guía paso a paso para instalar y para el uso del día a día: **[docs/guia-uso.md](docs/guia-uso.md)**.
 
 ## Requisitos
 
@@ -66,29 +66,29 @@ genera el PDF y arma la app de repaso con el quiz.
 
 ```bash
 # Primer curso en desarrollo con progreso < 100%
-node scripts/extraer-clase.js
+node src/extraer-clase.js
 
 # Ver todos los cursos detectados (nombre y progreso)
-node scripts/extraer-clase.js --listar-cursos
+node src/extraer-clase.js --listar-cursos
 
 # Elegir un curso por nombre (basta un fragmento, sin importar acentos)
-node scripts/extraer-clase.js --curso "Bases de Datos"
+node src/extraer-clase.js --curso "Bases de Datos"
 
 # Elegir un curso por id (el número de /cursos/<id>/calendario)
-node scripts/extraer-clase.js --curso 110
+node src/extraer-clase.js --curso 110
 
 # Variantes útiles
-node scripts/extraer-clase.js --sin-pdf        # omite el PDF
-node scripts/extraer-clase.js --solo-extraer   # solo temp/clase-actual.json
+node src/extraer-clase.js --sin-pdf        # omite el PDF
+node src/extraer-clase.js --solo-extraer   # solo temp/clase-actual.json
 ```
 
 Al terminar verás en la terminal las rutas y el enlace directo al repaso:
 
 ```text
 [avance] Preguntas del quiz: 15 (5 básicas, 5 intermedias, 5 avanzadas).
-[avance] PDF generado: ...\guias-estudio\02-introduccion-a-bases-de-datos.pdf
-[avance] Repaso interactivo: ...\guias-estudio\index.html
-[avance] Abre el repaso en el navegador: file:///.../guias-estudio/index.html
+[avance] PDF generado: ...\output\02-introduccion-a-bases-de-datos.pdf
+[avance] Repaso interactivo: ...\output\index.html
+[avance] Abre el repaso en el navegador: file:///.../output/index.html
 ```
 
 Copia ese enlace `file:///...` en el navegador (o abre el archivo directamente).
@@ -122,11 +122,11 @@ atrasada.
 ## 4. Regenerar solo el PDF
 
 ```bash
-node scripts/generar-pdf.js
+node src/generar-pdf.js
 ```
 
 Toma `temp/pdf-template.html` y crea
-`guias-estudio/<numero>-<titulo-kebab-case>.pdf`. El nombre se calcula desde
+`output/<numero>-<titulo-kebab-case>.pdf`. El nombre se calcula desde
 `temp/clase-actual.json`; no hace falta renombrar.
 
 ## Estructura
@@ -134,7 +134,11 @@ Toma `temp/pdf-template.html` y crea
 ```text
 .env.example                  # plantilla de credenciales (sí se sube)
 .env                          # tus credenciales reales (ignorado por git)
-scripts/
+AGENTS.md                     # reglas del proyecto para OpenCode
+README.md                     # guía para clonar e instalar
+docs/
+  guia-uso.md                 # guía paso a paso (primera vez + uso diario)
+src/
   extraer-clase.js            # login + scraping + genera todos los materiales
   generar-pdf.js              # HTML -> PDF con Playwright
   lib/
@@ -148,15 +152,15 @@ temp/                         # artefactos intermedios (ignorado por git)
   clase-actual.json
   pdf-template.html
   error.png                   # captura si falla el scraping
-guias-estudio/                # se vacía en cada extracción exitosa
-  <NN>-<titulo>.pdf
+output/                       # materiales generados (se vacía en cada extracción)
+  <NN>-<titulo>.pdf           # guía de la clase
   index.html                  # resumen + glosario + complemento + quiz
 .opencode/commands/avance.md  # comando /avance (opcional)
 ```
 
 ## Notas
 
-- `guias-estudio/` se vacía al final de cada extracción exitosa para no mezclar
+- `output/` se vacía al final de cada extracción exitosa para no mezclar
   clases. Guarda una copia si quieres conservar guías anteriores.
 - El quiz tiene 15 preguntas (5 básicas, 5 intermedias y 5 avanzadas). Se arman
   con las definiciones y secciones reales de la sesión y con la pestaña
@@ -167,17 +171,17 @@ guias-estudio/                # se vacía en cada extracción exitosa
   consola.
 - Las imágenes de la sesión se incluyen en la guía y en la app cuando la
   plataforma las expone con una URL pública.
-- El portal usado está fijado en `scripts/extraer-clase.js`
+- El portal usado está fijado en `src/extraer-clase.js`
   (`https://estudiante-sangil.campuslands.com`). Para otra sede, cambia
   `BASE_URL`.
 - Si el portal cambia su HTML, los selectores pueden fallar. Revisa
-  `temp/error.png` y ajusta los selectores en `scripts/extraer-clase.js`.
+  `temp/error.png` y ajusta los selectores en `src/extraer-clase.js`.
 - El PDF se genera con Chromium en modo headless, sin depender de Chrome
   instalado en el sistema.
 
 ## Seguridad
 
 - Las credenciales solo se leen desde `.env` y nunca se imprimen.
-- `.gitignore` excluye `.env`, `node_modules/`, `temp/` y `.playwright-mcp/`.
+- `.gitignore` excluye `.env`, `node_modules/`, `temp/` y `output/`.
 - Antes de publicar el repositorio, verifica con `git status` que `.env` no
   aparezca.

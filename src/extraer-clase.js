@@ -8,16 +8,16 @@
  * localiza la próxima sesión pendiente del curso, guarda todo el contenido
  * en temp/clase-actual.json y genera automáticamente:
  *   - temp/pdf-template.html
- *   - guias-estudio/<NN>-<titulo>.pdf
- *   - guias-estudio/index.html (resumen + glosario + quiz)
+ *   - output/<NN>-<titulo>.pdf
+ *   - output/index.html (resumen + glosario + quiz)
  *
  * Uso:
- *   node scripts/extraer-clase.js
- *   node scripts/extraer-clase.js --listar-cursos
- *   node scripts/extraer-clase.js --curso "JavaScript"
- *   node scripts/extraer-clase.js --curso 110
- *   node scripts/extraer-clase.js --sin-pdf        (omite el PDF)
- *   node scripts/extraer-clase.js --solo-extraer   (solo el JSON)
+ *   node src/extraer-clase.js
+ *   node src/extraer-clase.js --listar-cursos
+ *   node src/extraer-clase.js --curso "JavaScript"
+ *   node src/extraer-clase.js --curso 110
+ *   node src/extraer-clase.js --sin-pdf        (omite el PDF)
+ *   node src/extraer-clase.js --solo-extraer   (solo el JSON)
  *
  * Sin --curso toma el primer curso en desarrollo con progreso < 100%.
  * También se puede fijar un curso por defecto con CAMPUS_CURSO en el .env.
@@ -35,7 +35,7 @@ const { generarPdf } = require('./generar-pdf');
 
 const ROOT = path.resolve(__dirname, '..');
 const TEMP_DIR = path.join(ROOT, 'temp');
-const GUIAS_DIR = path.join(ROOT, 'guias-estudio');
+const OUTPUT_DIR = path.join(ROOT, 'output');
 const JSON_PATH = path.join(TEMP_DIR, 'clase-actual.json');
 const BASE_URL = 'https://estudiante-sangil.campuslands.com';
 
@@ -567,12 +567,12 @@ async function main() {
     log(`JSON: ${JSON_PATH}`);
 
     // ---------------------------------------------------------------
-    // 7. Limpiar guias-estudio para la nueva clase
+    // 7. Limpiar output para la nueva clase
     // ---------------------------------------------------------------
     if (!SOLO_EXTRAER) {
-      fs.rmSync(GUIAS_DIR, { recursive: true, force: true });
-      fs.mkdirSync(GUIAS_DIR, { recursive: true });
-      log('Carpeta guias-estudio/ vaciada y lista.');
+      fs.rmSync(OUTPUT_DIR, { recursive: true, force: true });
+      fs.mkdirSync(OUTPUT_DIR, { recursive: true });
+      log('Carpeta output/ vaciada y lista.');
     }
 
     salidaFinal = salida;

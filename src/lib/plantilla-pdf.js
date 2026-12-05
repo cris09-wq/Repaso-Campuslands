@@ -4,7 +4,7 @@
  * plantilla-pdf.js
  * ------------------------------------------------------------------
  * Genera temp/pdf-template.html a partir del contenido extraído.
- * El PDF final lo produce scripts/generar-pdf.js con Playwright.
+ * El PDF final lo produce src/generar-pdf.js con Playwright.
  * ------------------------------------------------------------------
  */
 
@@ -674,7 +674,7 @@ function generarPlantillaHtml({ data, definiciones, secciones, resumen, ejercici
 
   <section>
     <div class="sec-head"><div class="sec-num">${numRepaso}</div><h2>Repaso interactivo</h2></div>
-    <p>Abre el archivo <strong>guias-estudio/index.html</strong> en tu navegador para repasar con el quiz (15 preguntas por intento: 5 básicas, 5 intermedias y 5 avanzadas), incluidas las del complemento. Cada intento se arma desde un banco más amplio, así que al reiniciar cambian las preguntas y las opciones. Cada respuesta se corrige al instante y muestra su explicación.</p>
+    <p>Abre el archivo <strong>output/index.html</strong> en tu navegador para repasar con el quiz (15 preguntas por intento: 5 básicas, 5 intermedias y 5 avanzadas), incluidas las del complemento. Cada intento se arma desde un banco más amplio, así que al reiniciar cambian las preguntas y las opciones. Cada respuesta se corrige al instante y muestra su explicación.</p>
     <ul class="passos">
       <li>Empieza por el modo <strong>Básico</strong> para afianzar los conceptos.</li>
       <li>Sigue con <strong>Intermedio</strong> y <strong>Avanzado</strong> para comprobar que puedes aplicar lo aprendido.</li>

@@ -7,9 +7,9 @@
  * Convierte una plantilla HTML en PDF con Playwright (Chromium).
  *
  * Uso:
- *   node scripts/generar-pdf.js
- *   node scripts/generar-pdf.js temp/pdf-template.html
- *   node scripts/generar-pdf.js temp/pdf-template.html guias-estudio/02-mi-clase.pdf
+ *   node src/generar-pdf.js
+ *   node src/generar-pdf.js temp/pdf-template.html
+ *   node src/generar-pdf.js temp/pdf-template.html output/02-mi-clase.pdf
  *
  * Sin argumentos toma temp/pdf-template.html y deriva el nombre del PDF
  * a partir de temp/clase-actual.json. También se puede usar como módulo:
@@ -39,11 +39,11 @@ function resolverRutas() {
     const dataPath = path.join(ROOT, 'temp', 'clase-actual.json');
     if (!fs.existsSync(dataPath)) {
       throw new Error(
-        'No hay temp/clase-actual.json. Ejecuta primero: node scripts/extraer-clase.js'
+        'No hay temp/clase-actual.json. Ejecuta primero: node src/extraer-clase.js'
       );
     }
     const data = JSON.parse(fs.readFileSync(dataPath, 'utf8'));
-    pdfPath = path.join(ROOT, 'guias-estudio', nombrePdf(data.sesion));
+    pdfPath = path.join(ROOT, 'output', nombrePdf(data.sesion));
   }
 
   return { htmlPath, pdfPath };

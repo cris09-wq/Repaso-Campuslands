@@ -6,7 +6,7 @@
  * Orquesta la creación de los materiales de estudio a partir de
  * temp/clase-actual.json:
  *   - temp/pdf-template.html
- *   - guias-estudio/index.html (resumen + glosario + quiz)
+ *   - output/index.html (resumen + glosario + quiz)
  * ------------------------------------------------------------------
  */
 
@@ -34,7 +34,7 @@ const { nombrePdf } = require('./naming');
 function generarMateriales(data, opciones = {}) {
   const root = opciones.root || path.resolve(__dirname, '..', '..');
   const tempDir = path.join(root, 'temp');
-  const guiasDir = path.join(root, 'guias-estudio');
+  const outputDir = path.join(root, 'output');
 
   const definiciones = extraerDefiniciones(data);
   const secciones = construirSecciones(data);
@@ -45,11 +45,11 @@ function generarMateriales(data, opciones = {}) {
   const banco = construirBancoQuiz(data, definiciones, complemento.preguntas);
 
   const htmlPath = path.join(tempDir, 'pdf-template.html');
-  const appPath = path.join(guiasDir, 'index.html');
-  const pdfPath = path.join(guiasDir, nombrePdf(data.sesion));
+  const appPath = path.join(outputDir, 'index.html');
+  const pdfPath = path.join(outputDir, nombrePdf(data.sesion));
 
   fs.mkdirSync(tempDir, { recursive: true });
-  fs.mkdirSync(guiasDir, { recursive: true });
+  fs.mkdirSync(outputDir, { recursive: true });
 
   fs.writeFileSync(
     htmlPath,
