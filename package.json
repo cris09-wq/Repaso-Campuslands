@@ -1,0 +1,23 @@
+{
+  "name": "campus-avance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automatización de preparación de clases de Campuslands: extracción de la próxima sesión, guía PDF y quiz interactivo.",
+  "main": "scripts/extraer-clase.js",
+  "scripts": {
+    "extraer": "node scripts/extraer-clase.js",
+    "listar-cursos": "node scripts/extraer-clase.js --listar-cursos",
+    "pdf": "node scripts/generar-pdf.js",
+    "avance": "node scripts/extraer-clase.js"
+  },
+  "keywords": [
+    "campuslands",
+    "playwright",
+    "estudio"
+  ],
+  "license": "UNLICENSED",
+  "dependencies": {
+    "dotenv": "^17.2.3",
+    "playwright": "^1.65.2"
+  }
+}

@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Introducción a Bases de datos · Repaso Campuslands</title>
+<style>
+  :root {
+    --bg: #0b0912;
+    --bg-soft: #110e1c;
+    --panel: #171324;
+    --panel-2: #201a33;
+    --line: #2e2745;
+    --line-soft: #251f39;
+    --text: #ece9f8;
+    --muted: #a49cbe;
+    --purple: #b49cff;
+    --purple-strong: #8b5cf6;
+    --purple-soft: rgba(139, 92, 246, 0.16);
+    --green: #34d399;
+    --green-soft: rgba(52, 211, 153, 0.14);
+    --red: #fb7185;
+    --red-soft: rgba(251, 113, 133, 0.14);
+    --amber: #fbbf24;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background:
+      radial-gradient(900px 480px at 10% -10%, rgba(139, 92, 246, 0.22), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(56, 189, 248, 0.08), transparent 55%),
+      var(--bg);
+    line-height: 1.6;
+  }
+
+  a { color: var(--purple); }
+
+  .top {
+    border-bottom: 1px solid var(--line-soft);
+    background: rgba(11, 9, 18, 0.82);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .top-inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+  }
+
+  .brand-mark {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    box-shadow: 0 8px 24px rgba(139, 92, 246, 0.35);
+  }
+
+  .brand small { display: block; font-size: 10px; color: var(--muted); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+
+  .tabs {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .tab {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-weight: 700;
+    font-size: 13.5px;
+    padding: 8px 14px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background 0.18s, color 0.18s;
+  }
+
+  .tab:hover { color: var(--text); }
+
+  .tab.activa { background: var(--purple-soft); color: var(--purple); }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 20px 64px; }
+
+  .vista { display: none; animation: aparecer 0.28s ease; }
+
+  .vista.activa { display: block; }
+
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hero {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.24), rgba(23, 19, 36, 0.9) 55%);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 26px 26px 22px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -90px;
+    top: -110px;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: rgba(139, 92, 246, 0.12);
+  }
+
+  .eyebrow {
+    margin: 0 0 8px;
+    font-size: 11px;
+    letter-spacing: 2.4px;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--purple);
+  }
+
+  .hero h1 { margin: 0 0 6px; font-size: clamp(26px, 4vw, 38px); line-height: 1.1; letter-spacing: -0.8px; }
+
+  .hero .modulo { margin: 0; color: var(--muted); font-size: 14px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+  .chip {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 7px 12px;
+    min-width: 104px;
+  }
+
+  .chip .k { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: 1.1px; color: var(--muted); }
+
+  .chip .v { font-size: 13.5px; font-weight: 700; }
+
+  .lead {
+    margin: 20px 0;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--purple);
+    color: #d9d4ea;
+  }
+
+  .lead strong { color: var(--purple); }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    margin: 16px 0;
+  }
+
+  .panel h2 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .temario { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+
+  .temario li {
+    padding: 8px 12px;
+    border-radius: 9px;
+    background: var(--panel-2);
+    border: 1px solid var(--line-soft);
+    font-size: 14px;
+  }
+
+  .temario li.secundario { margin-left: 18px; font-size: 13px; color: #c3bcd8; }
+
+  .ideas { display: grid; gap: 10px; }
+
+  .idea {
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--panel-2);
+    border: 1px solid var(--line-soft);
+  }
+
+  .idea strong { display: block; color: var(--purple); font-size: 13.5px; margin-bottom: 2px; }
+
+  .idea span { color: #cbc5dd; font-size: 13.5px; }
+
+  .tema-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    margin: 10px 0;
+    overflow: hidden;
+  }
+
+  .tema-card summary {
+    cursor: pointer;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    list-style: none;
+    user-select: none;
+  }
+
+  .tema-card summary::-webkit-details-marker { display: none; }
+
+  .tema-card summary::after {
+    content: "+";
+    margin-left: auto;
+    color: var(--purple);
+    font-size: 20px;
+    line-height: 1;
+    transition: transform 0.2s;
+  }
+
+  .tema-card[open] summary::after { transform: rotate(45deg); }
+
+  .tema-num {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--purple);
+    background: var(--purple-soft);
+    padding: 3px 7px;
+    border-radius: 6px;
+  }
+
+  .tema-cuerpo { padding: 2px 18px 16px; border-top: 1px solid var(--line-soft); }
+
+  .tema-cuerpo p { margin: 10px 0; color: #d5d0e4; line-height: 1.72; }
+
+  .tema-cuerpo ul { margin: 8px 0; padding-left: 20px; color: #d5d0e4; }
+
+  .tema-cuerpo li { margin: 6px 0; }
+
+  .subtema {
+    margin: 20px 0 8px;
+    padding-left: 10px;
+    border-left: 3px solid var(--purple-strong);
+    font-size: 14.5px;
+    line-height: 1.35;
+    color: var(--text);
+    letter-spacing: -0.1px;
+  }
+
+  .complemento-card { border-color: rgba(56, 189, 248, 0.28); }
+
+  .complemento-card .tema-num {
+    color: #7dd3fc;
+    background: rgba(56, 189, 248, 0.12);
+  }
+
+  .complemento-intro {
+    color: var(--muted);
+    font-style: italic;
+    font-size: 13.5px;
+  }
+
+  .destacado {
+    margin: 12px 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    background: rgba(251, 191, 36, 0.08);
+  }
+
+  .destacado strong {
+    display: block;
+    color: var(--amber);
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+
+  .destacado p {
+    margin: 0;
+    color: #e8dfc8;
+    font-size: 13.5px;
+  }
+
+  .tema-cuerpo pre {
+    background: #0a0810;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px;
+    overflow-x: auto;
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 13px;
+    color: #e6e1f5;
+  }
+
+  .figura { margin: 14px 0; text-align: center; }
+
+  .figura img {
+    max-width: 100%;
+    max-height: 420px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 6px;
+  }
+
+  .figura figcaption { color: var(--muted); font-size: 12px; margin-top: 6px; }
+
+  .glosario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+
+  .glosario-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 15px 16px;
+  }
+
+  .glosario-card h3 { margin: 0 0 5px; color: var(--purple); font-size: 15.5px; }
+
+  .glosario-card p { margin: 0; color: #d5d0e4; font-size: 13.5px; }
+
+  .glosario-sec {
+    display: block;
+    margin-top: 10px;
+    color: var(--muted);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+
+  .quiz-shell { max-width: 820px; margin: 0 auto; }
+
+  .quiz-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+
+  .filtros { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .filtro {
+    appearance: none;
+    cursor: pointer;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 6px 12px;
+    transition: all 0.18s;
+  }
+
+  .filtro:hover { color: var(--text); border-color: var(--purple-strong); }
+
+  .filtro.activo { color: #120e1d; background: var(--purple); border-color: var(--purple); }
+
+  .marcador {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .marcador b { color: var(--text); }
+
+  .barra {
+    height: 8px;
+    background: var(--panel-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 18px;
+    border: 1px solid var(--line-soft);
+  }
+
+  .barra span {
+    display: block;
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #7c3aed, #b49cff);
+    transition: width 0.3s ease;
+  }
+
+  .pregunta-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  .pregunta-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .nivel {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: var(--purple-soft);
+    color: var(--purple);
+  }
+
+  .nivel.intermedio { background: rgba(56, 189, 248, 0.13); color: #7dd3fc; }
+
+  .nivel.avanzado { background: rgba(251, 191, 36, 0.13); color: var(--amber); }
+
+  .origen {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.9px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(56, 189, 248, 0.12);
+    color: #7dd3fc;
+    border: 1px solid rgba(56, 189, 248, 0.28);
+  }
+
+  .pregunta-num { color: var(--muted); font-size: 12.5px; font-weight: 700; }
+
+  .pregunta-card h2 {
+    margin: 0 0 18px;
+    font-size: clamp(18px, 2.4vw, 22px);
+    line-height: 1.4;
+    letter-spacing: -0.2px;
+  }
+
+  .opciones { display: grid; gap: 10px; }
+
+  .opcion {
+    appearance: none;
+    text-align: left;
+    font: inherit;
+    font-size: 14.5px;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    gap: 11px;
+    align-items: flex-start;
+    transition: border-color 0.16s, background 0.16s, transform 0.16s;
+  }
+
+  .opcion:hover:not(:disabled) { border-color: var(--purple-strong); transform: translateY(-1px); }
+
+  .opcion:disabled { cursor: default; opacity: 1; }
+
+  .opcion .letra {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    font-weight: 800;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .opcion.elegida { border-color: var(--purple); }
+
+  .opcion.correcta {
+    background: var(--green-soft);
+    border-color: var(--green);
+  }
+
+  .opcion.correcta .letra { background: var(--green); color: #06281e; border-color: var(--green); }
+
+  .opcion.incorrecta {
+    background: var(--red-soft);
+    border-color: var(--red);
+  }
+
+  .opcion.incorrecta .letra { background: var(--red); color: #2b0710; border-color: var(--red); }
+
+  .feedback {
+    margin-top: 16px;
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-size: 14px;
+    display: none;
+  }
+
+  .feedback.visible { display: block; }
+
+  .feedback.bien { background: var(--green-soft); border: 1px solid rgba(52, 211, 153, 0.4); }
+
+  .feedback.mal { background: var(--red-soft); border: 1px solid rgba(251, 113, 133, 0.4); }
+
+  .feedback strong { display: block; margin-bottom: 3px; }
+
+  .feedback p { margin: 0; color: #d9d4ea; }
+
+  .quiz-pie {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+
+  .btn:hover { border-color: var(--purple); color: var(--purple); }
+
+  .btn.primario {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(139, 92, 246, 0.3);
+  }
+
+  .btn.primario:hover { filter: brightness(1.08); color: #fff; }
+
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .btn.oculto { display: none; }
+
+  .resultado { text-align: center; padding: 10px 4px 4px; }
+
+  .resultado .emoji { font-size: 46px; line-height: 1; }
+
+  .resultado h2 { margin: 8px 0 4px; font-size: 28px; letter-spacing: -0.6px; }
+
+  .resultado .puntaje { font-size: 44px; font-weight: 800; color: var(--purple); line-height: 1.1; }
+
+  .resultado .puntaje small { font-size: 18px; color: var(--muted); font-weight: 600; }
+
+  .resultado p { color: var(--muted); margin: 6px 0 0; }
+
+  .desglose {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 18px 0 4px;
+  }
+
+  .desglose .caja {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 16px;
+    min-width: 120px;
+  }
+
+  .desglose .caja b { display: block; font-size: 20px; }
+
+  .desglose .caja span { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); }
+
+  .repaso-final { text-align: left; margin-top: 22px; display: grid; gap: 8px; }
+
+  .repaso-final details {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+
+  .repaso-final summary { cursor: pointer; font-weight: 700; font-size: 13.5px; }
+
+  .repaso-final p { margin: 8px 0 0; font-size: 13px; color: #d5d0e4; }
+
+  .vacio { color: var(--muted); text-align: center; padding: 40px 10px; }
+
+  footer {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 20px 40px;
+    color: var(--muted);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 640px) {
+    .top-inner { padding: 12px 14px; }
+    .tabs { margin-left: 0; width: 100%; }
+    .tab { flex: 1; }
+    main { padding: 20px 14px 48px; }
+    .hero { padding: 20px; }
+    .pregunta-card { padding: 18px; }
+    .marcador { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>Repaso Campuslands<small>Introducción al Backend y Bases de Datos</small></span>
+      </div>
+      <nav class="tabs" aria-label="Secciones">
+        <button class="tab activa" data-vista="resumen">Resumen</button>
+        <button class="tab" data-vista="glosario">Glosario</button>
+        <button class="tab" data-vista="complemento">Complemento</button>
+        <button class="tab" data-vista="quiz">Quiz</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="vista activa" id="vista-resumen">
+      <div class="hero">
+        <p class="eyebrow">Sesión 2 · Módulo 2: Introducción a las bases de datos</p>
+        <h1>Introducción a Bases de datos</h1>
+        <p class="modulo">Introducción al Backend y Bases de Datos</p>
+        <div class="chips">
+          <div class="chip"><span class="k">Fecha</span><span class="v">Lun. 07 Dic.</span></div>
+          <div class="chip"><span class="k">Hora</span><span class="v">03:00 pm</span></div>
+          <div class="chip"><span class="k">Duración</span><span class="v">3.5 h</span></div>
+          <div class="chip"><span class="k">Trainer</span><span class="v">Didier Vallejo</span></div>
+        </div>
+      </div>
+
+      <div class="lead"><strong>En pocas palabras:</strong> Los datos son fundamentales para determinar el funcionamiento de muchas de las aplicaciones y sitios web actuales. Los comentarios sobre un vídeo viral, el cambio de puntuaciones en un juego multijugador y los artículos que dejaste en un carrito de compras en tu tienda en línea favorita son fragmentos de información almacenados en algún lugar de una base de datos.</div>
+
+      <div class="panel">
+        <h2>Contenido de la sesión</h2>
+        <ul class="temario"><li class="principal">1. Introducción</li><li class="secundario">1.1 ¿Qué son las Bases de Datos?</li><li class="principal">2. Bases de datos relacionales</li><li class="secundario">2.1 Estructura de bases de datos relacionales:</li><li class="principal">3. Modelo entidad relación</li><li class="secundario">3.1 Componentes del modelo entidad-relación</li><li class="secundario">3.2 Ejemplo de relaciones</li></ul>
+      </div>
+
+      <div class="panel"><h2>Ideas principales</h2><div class="ideas"><div class="idea"><strong>1. Introducción</strong><span>Los datos son fundamentales para determinar el funcionamiento de muchas de las aplicaciones y sitios web actuales.</span></div><div class="idea"><strong>2. Bases de datos relacionales</strong><span>De acuerdo con Abraham Silberschatz, el modelo relacional es hoy en día el principal modelo de datos para las aplicaciones comerciales de procesamiento de datos.</span></div><div class="idea"><strong>3. Modelo entidad relación</strong><span>El modelo Entidad-Relación (ER) y el modelo relacional son dos enfoques diferentes para diseñar y representar una base de datos.</span></div></div></div>
+
+      <div class="panel">
+        <h2>Apuntes completos</h2>
+        
+    <details class="tema-card" open>
+      <summary>
+        <span class="tema-num">Tema</span>
+        <span class="tema-titulo">1. Introducción</span>
+      </summary>
+      <div class="tema-cuerpo">
+        <p>Los datos son fundamentales para determinar el funcionamiento de muchas de las aplicaciones y sitios web actuales. Los comentarios sobre un vídeo viral, el cambio de puntuaciones en un juego multijugador y los artículos que dejaste en un carrito de compras en tu tienda en línea favorita son fragmentos de información almacenados en algún lugar de una base de datos.</p>
+        
+        
+      </div>
+    </details>
+
+    <details class="tema-card">
+      <summary>
+        <span class="tema-num">Sub</span>
+        <span class="tema-titulo">1.1 ¿Qué son las Bases de Datos?</span>
+      </summary>
+      <div class="tema-cuerpo">
+        <p>Las Bases de Datos (BD) y los Sistemas Gestores de Bases de Datos (SGBD) se crearon para dar solución a las falencias de los sistemas de archivos de las aplicaciones que las precedieron. Estas aplicaciones utilizaban ficheros de movimientos para actualizar y consultar uno o varios ficheros maestros. Los datos eran guardados en cintas magnéticas, por lo tanto, su acceso era secuencial y cada vez que se añadía una aplicación que requería el uso de algunos datos, se diseñaba un fichero nuevo con todos los datos necesarios (esto originaba redundancia) y así los programas no tenían que leer muchos ficheros.</p>
+<h4 class="subtema">1.1.1 Definición de Bases de Datos</h4>
+<p>Elmasri y Navethe ofrecen una primera definición general para una BD: es una colección de datos relacionados. Con la palabra datos nos referimos a los hechos (datos) conocidos que se pueden grabar y que tienen un significado implícito.</p>
+<p>Rafael Camps Paré define las BD como conjuntos de ficheros interrelacionados, con estructuras complejas y compartidas por varios procesos de forma simultánea (unos on-line y otros por lotes).</p>
+<p>Adicional a la primera definición general de las BDS, Elmasri y Navethe agregan que las bases de datos tienen implícitamente las siguientes propiedades:</p>
+<ul><li>Una base de datos representa algún aspecto del mundo real, lo que en ocasiones se denomina mini-mundo o universo de discurso (UoD, Universe of discourse). Los cambios introducidos en el mini-mundo se reflejan en la base de datos.</li><li>Una base de datos es una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.</li><li>Una base de datos se diseña, construye y rellena con datos para un propósito específico. Dispone de un grupo pretendido de usuarios y algunas aplicaciones preconcebidas en las que esos usuarios están interesados.</li></ul>
+<p>Una base de datos es un conjunto organizado de datos almacenados en memoria externa, diseñado para satisfacer las necesidades de información de una organización. A diferencia de los sistemas de archivos descentralizados, una base de datos centraliza datos compartidos, evitando duplicaciones y reduciendo inconsistencias. Facilita el acceso a los datos y permite cambios en la estructura con independencia lógica-física gracias a los metadatos almacenados en un catálogo.</p>
+<h4 class="subtema">1.1.2 Sistemas gestores de base de datos</h4>
+<p>Los SGBD (Sistemas Gestores de Base de Datos) son definidos por Silberschatz cómo: Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.</p>
+<p>Los usuarios y desarrolladores no interactúan directamente sobre los datos, sino que lo hacen a través del SGBD. El siguiente diagrama ilustra un entorno simplificado de un SGBD.</p>
+<p>Al aparecer las redes de computadoras, varios usuarios empezaron a acceder a los mismos ficheros de forma simultánea. Luego los usuarios pudieron modificar estos datos de forma simultánea y para hacer esto se recurrió a los bloqueos de ficheros.</p>
+<p>Los sistemas de ficheros daban soluciones muy elementales y requerían que se resolvieran situaciones de concurrencia, mantenimiento de la redundancia y seguridad. Aparte de esto, cada sistema de información nuevo tenía que volver a escribir su solución de gestión de ficheros.</p>
+<p>En términos generales, una base de datos es cualquier colección de información modelada lógicamente. Una base de datos no necesariamente tiene que estar almacenada en una computadora, y cosas como una pila de expedientes de pacientes en un hospital, un conjunto de contactos en un archivador lleno de facturas antiguas califican como ejemplos de bases de datos. En el contexto de sitios web y aplicaciones, cuando las personas se refieren a una base de datos, a menudo se refieren a un programa informático que les permite interactuar con su base de datos. Estos programas, conocidos más formalmente como sistema de gestión de bases de datos (DBMS), suelen instalarse en un servidor privado virtual y se accede a ellos de forma remota. REDIS, MariaDB y PostgreSQL son algunos ejemplos de DBMS de código abierto, pero hay muchos diferentes disponibles en la actualidad. Los diferentes DBMS suelen tener sus propias características únicas y conjuntos de herramientas asociados, pero generalmente se clasifican en una de dos categorías: bases de datos relacionales y no relacionales.</p>
+        
+        <figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/1721856096415808792a42ee59/attachment-1.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>1.1 ¿Qué son las Bases de Datos?</figcaption></figure>
+      </div>
+    </details>
+
+    <details class="tema-card">
+      <summary>
+        <span class="tema-num">Tema</span>
+        <span class="tema-titulo">2. Bases de datos relacionales</span>
+      </summary>
+      <div class="tema-cuerpo">
+        <p>De acuerdo con Abraham Silberschatz, el modelo relacional es hoy en día el principal modelo de datos para las aplicaciones comerciales de procesamiento de datos. Ha conseguido esa posición destacada debido a su simplicidad, lo cual facilita el trabajo del programador en comparación con los modelos anteriores, como el de red y el jerárquico.</p>
+        
+        
+      </div>
+    </details>
+
+    <details class="tema-card">
+      <summary>
+        <span class="tema-num">Sub</span>
+        <span class="tema-titulo">2.1 Estructura de bases de datos relacionales:</span>
+      </summary>
+      <div class="tema-cuerpo">
+        <p>Los siguientes conceptos son fundamentales en las bases de datos relacionales:</p>
+<ul><li>Tablas. Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos. Una tabla en el modelo relacional consta de filas y columnas, donde cada fila representa un registro individual y cada columna representa un atributo o característica de ese registro.</li></ul>
+<p>En la tabla país hay cuatro columnas id, nombre, continente y población; en cada fila de la tabla se registra la información de un país. Fíjese que cada valor de la columna ID no se repite por lo que es único, por lo que el valor de esta columna puede identificar a cada registro como único.</p>
+<ul><li>Tupla. Es una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.</li><li>Atributo. Se refiere a una columna de una tabla.</li><li>Relación. Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla</li></ul>
+<p>De la anterior imagen se puede observar que en la tabla ciudad hay un atributo, id_pais, que contiene el código del país al cual esa ciudad pertenece. Dicho código tiene relación al atributo id de la tabla país. Por lo tanto, como los atributos id de la tabla país y id_pais de la tabla ciudad están relacionados, se pude decir que las tablas país e id_pais están relacionadas.</p>
+<ul><li>Null. Es un valor especial que significa que el valor es desconocido o no existe.</li></ul>
+<h4 class="subtema">2.1.1 Claves</h4>
+<p>Las claves (llaves o keys) son un modo de especificar que las tuplas se distingan entre sí. Esto se hace a través de los valores de sus atributos. Es decir, los valores de los atributos de una tupla deben ser tales que puedan identificarse unívocamente.</p>
+<p>A continuación, se listan los diferentes tipos de claves:</p>
+<ul><li>Superclave. Es un conjunto de uno o varios atributos que, al unirlos, permiten identificar de manera unívoca una tupla de una tabla.</li><li>Ejemplo: El atributo id de la tabla país es suficiente para identificar una tupla como única en la tabla. Por lo tanto, id es una superclave.</li><li>Clave primaria. Es un atributo elegido por el diseñador de la base de datos como medio principal para identificar la tupla en la tabla.</li><li>Ejemplo: El atributo id de la tabla país es una clave primaria porque identifica una tupla como única en la tabla.</li><li>Se aconseja escoger muy bien estas claves primarias de tal forma que los valores de sus atributos no se modifiquen nunca o muy rara vez. Por ejemplo, el atributo dirección no debería considerarse, ya que el valor de este atributo puede cambiar frecuentemente con el tiempo. Por otro lado, el campo de seguridad social y el número de identificación único de un país son candidatos fuertes para claves primarias.</li><li>En los diagramas de esquema las claves primarias aparecen de primero.</li></ul>
+<p>La anterior imagen es de un diagrama-esquema para la base de datos de una universidad. Se puede observar que el primer atributo de cada tabla es la llave primaria y adicionalmente aparecen subrayados.</p>
+<ul><li>Clave externa. Es un atributo de una tabla t1 que hace referencia a un atributo en t2.</li><li>Ejemplo</li><li>Un ejemplo: el atributo proveedor_id de la tabla Artículo es una clave externa que hace referencia al atributo id de la tabla Proveedor.</li></ul>
+        
+        <figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219132969437be9cd0b861bd/attachment-1.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>2.1 Estructura de bases de datos relacionales:</figcaption></figure>
+<figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219132969437be9cd0b861bd/attachment-2.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>2.1 Estructura de bases de datos relacionales:</figcaption></figure>
+<figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219132969437be9cd0b861bd/attachment-7.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>2.1 Estructura de bases de datos relacionales:</figcaption></figure>
+<figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219132969437be9cd0b861bd/attachment-4.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>2.1 Estructura de bases de datos relacionales:</figcaption></figure>
+      </div>
+    </details>
+
+    <details class="tema-card">
+      <summary>
+        <span class="tema-num">Tema</span>
+        <span class="tema-titulo">3. Modelo entidad relación</span>
+      </summary>
+      <div class="tema-cuerpo">
+        <p>El modelo Entidad-Relación (ER) y el modelo relacional son dos enfoques diferentes para diseñar y representar una base de datos.</p>
+<p>El modelo entidad-relación se utiliza en la etapa de diseño conceptual de una base de datos y se centra en identificar y definir las entidades, atributos y relaciones entre ellos. En este modelo, se utilizan entidades para representar objetos del mundo real, atributos para describir las características de esas entidades y relaciones para establecer las conexiones entre las entidades.</p>
+<p>Por otro lado, el modelo relacional se utiliza en la etapa de diseño lógico e implementación de la base de datos. En este modelo, los datos se organizan en tablas, donde cada tabla representa una entidad y las columnas de la tabla representan los atributos. Las relaciones entre las entidades en el modelo entidad-relación se traducen en claves foráneas en el modelo relacional, estableciendo conexiones entre las tablas.</p>
+<p>En resumen, el modelo entidad-relación se utiliza para diseñar y representar la estructura conceptual de la base de datos, mientras que el modelo relacional se utiliza para implementar y organizar físicamente los datos en forma de tablas relacionales.</p>
+<p>El proceso de transformar un modelo entidad-relación a un modelo relacional se conoce como mapeo o traducción conceptual a lógico, donde se asignan las entidades, atributos y relaciones del modelo entidad-relación a tablas, columnas y claves foráneas en el modelo relacional.</p>
+<p>A continuación, se presentan los principales componentes del modelo entidad-relación:</p>
+        
+        
+      </div>
+    </details>
+
+    <details class="tema-card">
+      <summary>
+        <span class="tema-num">Sub</span>
+        <span class="tema-titulo">3.1 Componentes del modelo entidad-relación</span>
+      </summary>
+      <div class="tema-cuerpo">
+        <h4 class="subtema">Entidades</h4>
+<p>Representan objetos o conceptos del mundo real que son de interés para el sistema. Las entidades se representan mediante rectángulos en el diagrama ER y tienen atributos que describen sus características. Por ejemplo, en un sistema de gestión de bibliotecas, las entidades pueden ser Libro, Autor y Cliente.</p>
+<h4 class="subtema">Atributos</h4>
+<p>Son las propiedades o características de las entidades. Cada entidad tiene los atributos que se representan como óvalos dentro de las entidades en el diagrama ER. Por ejemplo, un atributo del libro puede ser su título, autor o año de publicación.</p>
+<h4 class="subtema">Relaciones</h4>
+<p>Representan las asociaciones entre las entidades. Las relaciones se establecen cuando las entidades están relacionadas entre sí de alguna manera. Se representan mediante líneas que conectan las entidades en el diagrama ER y se les asigna un nombre que describe la naturaleza de la relación. Por ejemplo, una relación en el sistema de gestión de bibliotecas puede ser Prestamo entre las entidades Libro y Cliente.</p>
+<h4 class="subtema">Cardinalidad</h4>
+<p>Indica la cantidad de instancias de una entidad que pueden estar relacionadas con las instancias de otra entidad a través de una relación. La cardinalidad se expresa mediante notaciones como uno a uno (1:1), uno a muchos (1:N) o muchos a muchos (N:M). Por ejemplo, en una relación entre Pais y Ciudad, la cardinalidad puede ser uno a muchos, lo que significa que un país puede tener varias ciudades.</p>
+<h4 class="subtema">Tipos de relación</h4>
+<p>Estos se generan a partir de las cardinalidades. Los tipos de relación son: uno a uno, uno a muchos, muchos a muchos. La siguiente tabla ilustra el tipo de relación, su notación, definición y representación en el modelo E-R.</p>
+        
+        
+      </div>
+    </details>
+
+    <details class="tema-card">
+      <summary>
+        <span class="tema-num">Sub</span>
+        <span class="tema-titulo">3.2 Ejemplo de relaciones</span>
+      </summary>
+      <div class="tema-cuerpo">
+        <p>Entre las tablas: empleado y coche de la empresa. Un empleado tiene un coche asignado y un coche de la empresa le corresponde a un empleado. Su representación gráfica está dada por la siguiente imagen.</p>
+<p>Podría darse entre una tabla Clientes y una tabla Pedidos. Entonces, un cliente tiene muchos pedidos. Un pedido le pertenece a un cliente. Su representación gráfica está dada por la siguiente imagen.</p>
+<p>Podría darse entre una tabla publicaciones y otra tabla usuarios. Entonces, un usuario hace varias publicaciones, y una publicación tiene autoría de varios usuarios. Su representación gráfica está dada por la siguiente imagen. Los usuarios pueden ser autores y las publicaciones pueden ser revistas con muchas temáticas.</p>
+<h4 class="subtema">Clave primaria</h4>
+<p>Es un atributo o conjunto de atributos que identifican de manera única a una entidad dentro de una tabla. La clave primaria se utiliza para garantizar la unicidad de las instancias y es fundamental en el diseño de la estructura de la base de datos.</p>
+<h4 class="subtema">Clave externa</h4>
+<p>Es un atributo que hace referencia a la clave primaria de otra entidad. Se utiliza para establecer relaciones entre entidades a través de claves primarias y claves externas.</p>
+<p>Un cliente con (Nombre, Dirección, Teléfono, Id_cliente) tiene una cuenta bancaria con (saldo y número de cuenta). Realizar el modelo entidad relación E-R para ese caso. Solución:</p>
+<p>Una biblioteca desea tener sistematizado su sistema y un empleado identificó que los autores con (Nombre y código) escriben libros con (Páginas, Código, Título, ISBN, Editorial), a su vez los libros tienen ejemplares con (Localización y código) y esos ejemplares son sacados por usuarios que cuentan con (Código, Nombre, Teléfono, Dirección). Cada vez que sacan un ejemplar hay dos registros sobre la fecha en que se presta y la fecha de devolución (FechaDev y FechaPres).</p>
+        
+        <figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219143043852a0d4fe75740f/attachment-1.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>3.2 Ejemplo de relaciones</figcaption></figure>
+<figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219143043852a0d4fe75740f/attachment-2.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>3.2 Ejemplo de relaciones</figcaption></figure>
+<figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219143043852a0d4fe75740f/attachment-3.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>3.2 Ejemplo de relaciones</figcaption></figure>
+<figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219143043852a0d4fe75740f/attachment-4.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>3.2 Ejemplo de relaciones</figcaption></figure>
+<figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219143043852a0d4fe75740f/attachment-5.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>3.2 Ejemplo de relaciones</figcaption></figure>
+<figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219143043852a0d4fe75740f/attachment-6.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>3.2 Ejemplo de relaciones</figcaption></figure>
+<figure class="figura"><img src="https://khc-sistema-v2.s3.amazonaws.com/editor/17219143043852a0d4fe75740f/attachment-7.png.png" alt="Diagrama de la sesión" loading="lazy" onerror="this.closest('figure').remove()"><figcaption>3.2 Ejemplo de relaciones</figcaption></figure>
+      </div>
+    </details>
+      </div>
+    </section>
+
+    <section class="vista" id="vista-glosario">
+      <div class="hero" style="margin-bottom: 18px;">
+        <p class="eyebrow">Conceptos clave</p>
+        <h1 style="font-size: 30px;">Glosario de la sesión</h1>
+        <p class="modulo">Definiciones tomadas del contenido de la clase.</p>
+      </div>
+      <div class="glosario-grid">
+        
+      <article class="glosario-card">
+        <h3>Base de datos</h3>
+        <p>Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.</p>
+        <span class="glosario-sec">1.1 ¿Qué son las Bases de Datos?</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>SGBD</h3>
+        <p>Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.</p>
+        <span class="glosario-sec">1.1 ¿Qué son las Bases de Datos?</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Tablas</h3>
+        <p>Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.</p>
+        <span class="glosario-sec">2.1 Estructura de bases de datos relacionales:</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Tupla</h3>
+        <p>Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.</p>
+        <span class="glosario-sec">2.1 Estructura de bases de datos relacionales:</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Atributo</h3>
+        <p>Se refiere a una columna de una tabla.</p>
+        <span class="glosario-sec">2.1 Estructura de bases de datos relacionales:</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Relación</h3>
+        <p>Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla</p>
+        <span class="glosario-sec">2.1 Estructura de bases de datos relacionales:</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Null</h3>
+        <p>Un valor especial que significa que el valor es desconocido o no existe.</p>
+        <span class="glosario-sec">2.1 Estructura de bases de datos relacionales:</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Claves</h3>
+        <p>Un modo de especificar que las tuplas se distingan entre sí. Esto se hace a través de los valores de sus atributos. Es decir, los valores de los atributos de una tupla deben ser tales que puedan identificarse unívocamente.</p>
+        <span class="glosario-sec">2.1 Estructura de bases de datos relacionales:</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Superclave</h3>
+        <p>Un conjunto de uno o varios atributos que, al unirlos, permiten identificar de manera unívoca una tupla de una tabla.</p>
+        <span class="glosario-sec">2.1 Estructura de bases de datos relacionales:</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Clave primaria</h3>
+        <p>Un atributo elegido por el diseñador de la base de datos como medio principal para identificar la tupla en la tabla.</p>
+        <span class="glosario-sec">2.1 Estructura de bases de datos relacionales:</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Clave externa</h3>
+        <p>Un atributo de una tabla t1 que hace referencia a un atributo en t2.</p>
+        <span class="glosario-sec">2.1 Estructura de bases de datos relacionales:</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Entidades</h3>
+        <p>Representan objetos o conceptos del mundo real que son de interés para el sistema. Las entidades se representan mediante rectángulos en el diagrama ER y tienen atributos que describen sus características.</p>
+        <span class="glosario-sec">3.1 Componentes del modelo entidad-relación</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Relaciones</h3>
+        <p>Representan las asociaciones entre las entidades. Las relaciones se establecen cuando las entidades están relacionadas entre sí de alguna manera. Se representan mediante líneas que conectan las entidades en el diagrama ER y se les asigna un nombre que describe la naturaleza de la relación.</p>
+        <span class="glosario-sec">3.1 Componentes del modelo entidad-relación</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Cardinalidad</h3>
+        <p>Indica la cantidad de instancias de una entidad que pueden estar relacionadas con las instancias de otra entidad a través de una relación. La cardinalidad se expresa mediante notaciones como uno a uno (1:1), uno a muchos (1:N) o muchos a muchos (N:M).</p>
+        <span class="glosario-sec">3.1 Componentes del modelo entidad-relación</span>
+      </article>
+
+      <article class="glosario-card">
+        <h3>Tipos de relación</h3>
+        <p>Estos se generan a partir de las cardinalidades. Los tipos de relación son: uno a uno, uno a muchos, muchos a muchos. La siguiente tabla ilustra el tipo de relación, su notación, definición y representación en el modelo E-R.</p>
+        <span class="glosario-sec">3.1 Componentes del modelo entidad-relación</span>
+      </article>
+      </div>
+    </section>
+
+    
+    <section class="vista" id="vista-complemento">
+      <div class="hero" style="margin-bottom: 18px;">
+        <p class="eyebrow">Complemento · información adicional</p>
+        <h1 style="font-size: 30px;">Para profundizar</h1>
+        <p class="modulo">Estos apuntes amplían la sesión con contexto, ejemplos y buenas prácticas que no están en el texto de la plataforma. Úsalos para entender el tema, no como si fueran parte de la clase.</p>
+        <div class="chips">
+          <div class="chip"><span class="k">Temas extra</span><span class="v">6</span></div>
+          <div class="chip"><span class="k">Preguntas del quiz</span><span class="v">9</span></div>
+        </div>
+      </div>
+      <div class="panel complemento-panel">
+        <h2>Material ampliado</h2>
+        
+      <details class="tema-card complemento-card" open>
+        <summary>
+          <span class="tema-num">Contexto</span>
+          <span class="tema-titulo">Del lenguaje cotidiano al modelo relacional</span>
+        </summary>
+        <div class="tema-cuerpo">
+          <p class="complemento-intro">La sesión nombra tablas, filas y columnas. En el modelo relacional esos mismos objetos tienen nombres formales que conviene reconocer, porque aparecen en libros, documentación y entrevistas técnicas.</p>
+          <p>El modelo relacional fue propuesto por Edgar F. Codd en 1970. Su idea central es simple: guardar los datos en relaciones (tablas) y describir las conexiones entre ellas mediante valores compartidos, no mediante punteros físicos. De ahí nacen los términos formales que se usan hasta hoy.</p>
+<ul><li>Relación (tabla): conjunto de datos organizado en filas y columnas con un nombre y una estructura fija.</li><li>Tupla (fila o registro): un elemento concreto de la relación. Cada tupla tiene un valor por cada atributo.</li><li>Atributo (columna): una propiedad de la relación. Su conjunto de valores posibles se llama dominio.</li><li>Grado: cantidad de atributos de una relación. Una tabla con 4 columnas tiene grado 4.</li><li>Cardinalidad (de la relación): cantidad de tuplas que contiene en un momento dado.</li><li>Esquema: la definición estable de la tabla (nombre y atributos). Instancia: los datos que contiene ahora mismo.</li></ul>
+<p>Una clave candidata es cualquier atributo o combinación de atributos que identifica de forma única cada tupla. La clave primaria es la candidata que el diseñador elige como identificador oficial; las demás quedan como claves alternativas. Por eso una tabla puede tener varias claves candidatas, pero solo una clave primaria.</p>
+<div class="destacado"><strong>Ojo con la palabra «cardinalidad»</strong><p>Se usa en dos sentidos: la cantidad de filas de una tabla y la cardinalidad de una relación (1:1, 1:N, N:M). El contexto indica cuál se está hablando.</p></div>
+        </div>
+      </details>
+
+      <details class="tema-card complemento-card">
+        <summary>
+          <span class="tema-num">Práctica</span>
+          <span class="tema-titulo">SQL esencial: crear, insertar y consultar</span>
+        </summary>
+        <div class="tema-cuerpo">
+          <p class="complemento-intro">SQL (Structured Query Language) es el lenguaje estándar para trabajar con bases de datos relacionales. Estos ejemplos usan la misma idea de tabla, clave primaria y clave externa que viste en la sesión.</p>
+          <p>El lenguaje se agrupa en familias de instrucciones. Las más usadas al empezar son DDL (definir la estructura), DML (modificar los datos) y DQL (consultar).</p>
+<ul><li>DDL — definición: CREATE, ALTER y DROP. Crean, cambian o eliminan tablas y otros objetos.</li><li>DML — manipulación: INSERT, UPDATE y DELETE. Añaden, cambian o borran filas.</li><li>DQL — consulta: SELECT. Lee datos y puede combinar varias tablas con JOIN.</li><li>DCL — control: GRANT y REVOKE. Administran permisos de usuarios.</li></ul>
+<pre><code>CREATE TABLE estudiantes (
+  id INTEGER PRIMARY KEY,
+  nombre VARCHAR(80) NOT NULL,
+  correo VARCHAR(120) UNIQUE
+);
+
+CREATE TABLE cursos (
+  id INTEGER PRIMARY KEY,
+  nombre VARCHAR(80) NOT NULL
+);
+
+-- Tabla intermedia: resuelve una relación N:M
+CREATE TABLE inscripciones (
+  estudiante_id INTEGER NOT NULL,
+  curso_id INTEGER NOT NULL,
+  PRIMARY KEY (estudiante_id, curso_id),
+  FOREIGN KEY (estudiante_id) REFERENCES estudiantes(id),
+  FOREIGN KEY (curso_id) REFERENCES cursos(id)
+);</code></pre>
+<pre><code>INSERT INTO estudiantes (id, nombre, correo)
+VALUES (1, &#39;Ana&#39;, &#39;ana@ejemplo.com&#39;);
+
+SELECT nombre, correo
+FROM estudiantes
+WHERE id = 1;
+
+SELECT e.nombre AS estudiante, c.nombre AS curso
+FROM inscripciones i
+JOIN estudiantes e ON e.id = i.estudiante_id
+JOIN cursos c ON c.id = i.curso_id;</code></pre>
+<div class="destacado"><strong>El JOIN necesita una condición</strong><p>La cláusula ON indica qué columnas se comparan. Sin ella, el motor combina cada fila con todas las demás y el resultado deja de tener sentido.</p></div>
+        </div>
+      </details>
+
+      <details class="tema-card complemento-card">
+        <summary>
+          <span class="tema-num">Diseño</span>
+          <span class="tema-titulo">Normalización en tres pasos</span>
+        </summary>
+        <div class="tema-cuerpo">
+          <p class="complemento-intro">Normalizar es organizar las tablas para reducir datos repetidos y evitar incoherencias al insertar, actualizar o borrar. Estas son las tres formas normales que más se piden al empezar.</p>
+          <ul><li>Primera forma normal (1FN): cada celda guarda un valor atómico. No se permiten listas ni varios datos separados por comas en una misma columna.</li><li>Segunda forma normal (2FN): cumple 1FN y cada atributo que no es clave depende de toda la clave primaria, no de una parte de ella.</li><li>Tercera forma normal (3FN): cumple 2FN y no hay dependencias transitivas; un atributo que no es clave no depende de otro atributo que tampoco es clave.</li></ul>
+<p>Ejemplo: en una tabla de ventas que repite el nombre y la dirección del cliente en cada fila, esos datos dependen del cliente y no de la venta. La solución es separar una tabla clientes y dejar en ventas solo la clave externa cliente_id.</p>
+<p>Normalizar no es una regla absoluta. En sistemas de solo lectura y con muchas consultas se acepta desnormalizar de forma controlada para ganar velocidad, siempre documentando qué dato se duplica y cómo se mantiene sincronizado.</p>
+        </div>
+      </details>
+
+      <details class="tema-card complemento-card">
+        <summary>
+          <span class="tema-num">Buenas prácticas</span>
+          <span class="tema-titulo">Integridad: las reglas que protegen los datos</span>
+        </summary>
+        <div class="tema-cuerpo">
+          <p class="complemento-intro">Una base de datos no solo guarda datos: también impone reglas para que sigan siendo coherentes. Estas reglas se declaran en el esquema y el motor las verifica en cada operación.</p>
+          <ul><li>Integridad de dominio: cada valor debe pertenecer al tipo y rango permitido (por ejemplo, una edad no puede ser negativa).</li><li>Integridad de entidad: la clave primaria no puede ser NULL ni repetirse.</li><li>Integridad referencial: una clave externa debe apuntar a una fila existente, o ser NULL si la relación es opcional.</li></ul>
+<p>Las restricciones habituales son PRIMARY KEY (identifica), UNIQUE (impide duplicados), NOT NULL (exige un valor), CHECK (valida una condición) y FOREIGN KEY (mantiene la referencia entre tablas).</p>
+<p>NULL merece atención aparte: representa «desconocido» o «no existe», no es 0 ni una cadena vacía. Por eso NULL = NULL no devuelve verdadero; se compara con IS NULL o IS NOT NULL, y las funciones de agregación como SUM o AVG lo ignoran.</p>
+<div class="destacado"><strong>NULL no es un valor cualquiera</strong><p>Si una columna debe tener siempre un dato, declárala NOT NULL. Dejarla opcional permite filas incompletas que después son difíciles de interpretar.</p></div>
+        </div>
+      </details>
+
+      <details class="tema-card complemento-card">
+        <summary>
+          <span class="tema-num">Modelado</span>
+          <span class="tema-titulo">Cardinalidad y tablas intermedias con un caso real</span>
+        </summary>
+        <div class="tema-cuerpo">
+          <p class="complemento-intro">La cardinalidad responde a una pregunta de diseño: ¿cuántas instancias de una entidad pueden relacionarse con las de otra? De esa respuesta depende dónde se coloca la clave externa.</p>
+          <ul><li>Uno a uno (1:1): cada fila de A se relaciona con una sola fila de B. La clave externa puede ir en cualquiera de las dos tablas y debe ser UNIQUE.</li><li>Uno a muchos (1:N): una fila de A se relaciona con muchas de B, pero cada B pertenece a una sola A. La clave externa va en la tabla del lado «muchos».</li><li>Muchos a muchos (N:M): muchas filas de A se relacionan con muchas de B. Se necesita una tabla intermedia con las claves externas de ambas.</li></ul>
+<p>Caso real: en una tienda, un cliente puede hacer muchas compras y cada compra pertenece a un solo cliente (1:N). La clave externa cliente_id va en la tabla compras. En cambio, una compra puede incluir muchos productos y un producto puede aparecer en muchas compras (N:M), así que se crea una tabla detalle_compra con compra_id, producto_id y la cantidad vendida.</p>
+<p>La tabla intermedia no solo resuelve la relación: también es el lugar natural para guardar atributos propios de la relación, como la cantidad, la fecha de inscripción o el precio acordado en ese momento.</p>
+<div class="destacado"><strong>Regla práctica</strong><p>Si necesitas guardar datos de la relación (no de las entidades), probablemente esa relación N:M necesita una tabla intermedia propia.</p></div>
+        </div>
+      </details>
+
+      <details class="tema-card complemento-card">
+        <summary>
+          <span class="tema-num">Cierre</span>
+          <span class="tema-titulo">Errores frecuentes y buenas prácticas</span>
+        </summary>
+        <div class="tema-cuerpo">
+          <p class="complemento-intro">Estos tropiezos aparecen una y otra vez en los primeros diseños. Revisarlos antes de crear las tablas ahorra migraciones dolorosas después.</p>
+          <ul><li>Usar datos personales (cédula, correo) como clave primaria: cambian con el tiempo y arrastran actualizaciones por todas las tablas.</li><li>No declarar las claves externas: la base de datos acepta referencias a filas inexistentes y los datos quedan huérfanos.</li><li>Guardar varios valores en una celda: rompe 1FN y obliga a buscar texto dentro de un campo.</li><li>Confundir NULL con 0 o con cadena vacía: cambia el significado de los datos y las comparaciones.</li><li>Repetir datos del cliente en cada venta: genera redundancia y anomalías de actualización.</li><li>Ejecutar UPDATE o DELETE sin WHERE: afecta a todas las filas de la tabla.</li></ul>
+<ul><li>Elige una clave primaria estable y sin significado de negocio (por ejemplo, un id numérico o UUID).</li><li>Declara siempre las restricciones: PRIMARY KEY, FOREIGN KEY, NOT NULL, UNIQUE y CHECK.</li><li>Usa nombres claros y consistentes para tablas y columnas.</li><li>Crea índices en las columnas que usas para filtrar y en las claves externas.</li><li>Agrupa operaciones relacionadas en transacciones para que se apliquen todas o ninguna.</li><li>Haz copias de seguridad y prueba las migraciones en un entorno aparte.</li></ul>
+<div class="destacado"><strong>Antes de dar una tabla por terminada</strong><p>Pregúntate: ¿cada fila se puede identificar sin ambigüedad?, ¿cada celda tiene un solo valor?, ¿cada referencia apunta a algo que existe?</p></div>
+        </div>
+      </details>
+      </div>
+    </section>
+
+    <section class="vista" id="vista-quiz">
+      <div class="quiz-shell">
+        <div class="quiz-top">
+          <div class="filtros" role="group" aria-label="Nivel del quiz">
+            <button class="filtro activo" data-nivel="Todos">Todos · 15</button>
+            <button class="filtro" data-nivel="Básico">Básico · 27</button>
+            <button class="filtro" data-nivel="Intermedio">Intermedio · 50</button>
+            <button class="filtro" data-nivel="Avanzado">Avanzado · 33</button>
+          </div>
+          <div class="marcador" id="marcador">Aciertos: <b>0</b></div>
+        </div>
+        <div class="barra" role="progressbar" aria-label="Progreso del quiz" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="barra-progreso"></span>
+        </div>
+        <div id="quiz"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Introducción al Backend y Bases de Datos · Sesión 2: Introducción a Bases de datos<br>
+    Material generado automáticamente desde el Portal Campers. Cada intento elige 15 preguntas de un banco más amplio y mezcla las opciones.
+  </footer>
+
+<script>
+  const DATA = {"curso":"Introducción al Backend y Bases de Datos","modulo":"Módulo 2: Introducción a las bases de datos","sesion":{"numero":2,"titulo":"Introducción a Bases de datos","fecha":"Lun. 07 Dic.","hora":"03:00 pm","duracion":"3.5 h","url":"https://estudiante-sangil.campuslands.com/cursos/110/calendario/sesion/1271"},"trainer":"Didier Vallejo","preguntas":[{"nivel":"Básico","pregunta":"¿A qué concepto corresponde esta definición? «Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.»","opciones":["Base de datos","Tupla","SGBD","Tablas"],"correcta":0,"explicacion":"Base de datos: Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Básico","pregunta":"En el modelo relacional, el número de atributos (columnas) de una relación se denomina:","opciones":["Cardinalidad","Instancia","Dominio","Grado"],"correcta":3,"explicacion":"El grado es la cantidad de atributos de la relación. La cardinalidad, en cambio, cuenta las tuplas (filas).","origen":"complemento","seccion":"Complemento · Del lenguaje cotidiano al modelo relacional"},{"nivel":"Básico","pregunta":"La definición estable de una tabla (su nombre y sus columnas), sin contar los datos que contiene hoy, se llama:","opciones":["Superclave","Instancia","Tupla","Esquema"],"correcta":3,"explicacion":"El esquema describe la estructura; la instancia son los datos concretos almacenados en un momento dado.","origen":"complemento","seccion":"Complemento · Del lenguaje cotidiano al modelo relacional"},{"nivel":"Básico","pregunta":"¿Qué describe mejor el concepto «SGBD»?","opciones":["Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos."],"correcta":2,"explicacion":"SGBD: Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Básico","pregunta":"¿Qué familia de instrucciones SQL se usa para crear y modificar la estructura de las tablas?","opciones":["DQL (Data Query Language)","DDL (Data Definition Language)","DCL (Data Control Language)","DML (Data Manipulation Language)"],"correcta":1,"explicacion":"DDL agrupa CREATE, ALTER y DROP. DML trabaja con los datos (INSERT, UPDATE, DELETE) y DQL con las consultas (SELECT).","origen":"complemento","seccion":"Complemento · SQL esencial: crear, insertar y consultar"},{"nivel":"Intermedio","pregunta":"Completa la definición: «Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar ________ a un surtido aleatorio de datos.»","opciones":["SGBD","Tupla","Base de datos","Tablas"],"correcta":2,"explicacion":"Base de datos: Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Intermedio","pregunta":"Un atributo que podría identificar de forma única cada fila, pero que no fue elegido como identificador oficial, se denomina:","opciones":["Clave candidata","Clave primaria","Clave externa","Atributo derivado"],"correcta":0,"explicacion":"Toda clave primaria fue antes una clave candidata. Las candidatas no elegidas quedan como claves alternativas.","origen":"complemento","seccion":"Complemento · Del lenguaje cotidiano al modelo relacional"},{"nivel":"Intermedio","pregunta":"Para combinar filas de dos tablas usando la clave externa que las relaciona se utiliza:","opciones":["DROP TABLE","GROUP BY","JOIN … ON","ORDER BY"],"correcta":2,"explicacion":"JOIN combina tablas y la cláusula ON indica la condición de comparación entre sus columnas.","origen":"complemento","seccion":"Complemento · SQL esencial: crear, insertar y consultar"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Base de datos»?","opciones":["1. Introducción","2. Bases de datos relacionales","1.1 ¿Qué son las Bases de Datos?","2.1 Estructura de bases de datos relacionales:"],"correcta":2,"explicacion":"«Base de datos» apareció en la sección «1.1 ¿Qué son las Bases de Datos?».","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Intermedio","pregunta":"Una tabla está en segunda forma normal (2FN) cuando cumple 1FN y además:","opciones":["Ningún atributo no clave depende solo de una parte de la clave primaria","Tiene una sola columna por tabla","Todas sus columnas son obligatorias","No tiene claves externas"],"correcta":0,"explicacion":"2FN elimina las dependencias parciales: cada atributo no clave debe depender de la clave primaria completa.","origen":"complemento","seccion":"Complemento · Normalización en tres pasos"},{"nivel":"Avanzado","pregunta":"Una fila completa de una tabla, es decir, un registro, recibe el nombre de:","opciones":["Tablas","SGBD","Tupla","Base de datos"],"correcta":2,"explicacion":"Tupla: Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Qué ocurre si ejecutas DELETE FROM estudiantes; sin cláusula WHERE?","opciones":["Se elimina la tabla completa con su estructura","El motor rechaza la instrucción por seguridad","Solo se elimina la primera fila","Se eliminan todas las filas de la tabla, pero la tabla sigue existiendo"],"correcta":3,"explicacion":"DELETE sin WHERE borra todas las filas. Para eliminar la estructura completa se usa DROP TABLE.","origen":"complemento","seccion":"Complemento · SQL esencial: crear, insertar y consultar"},{"nivel":"Avanzado","pregunta":"¿Qué problema resuelve la tercera forma normal (3FN)?","opciones":["La falta de índices en las consultas","Las dependencias transitivas entre atributos que no son clave","Los permisos de usuario mal asignados","Los valores duplicados en una misma celda"],"correcta":1,"explicacion":"3FN exige que un atributo no clave no dependa de otro atributo no clave, evitando duplicidad y anomalías de actualización.","origen":"complemento","seccion":"Complemento · Normalización en tres pasos"},{"nivel":"Avanzado","pregunta":"Una columna de una tabla, que describe una característica del registro, recibe el nombre de:","opciones":["SGBD","Tablas","Atributo","Base de datos"],"correcta":2,"explicacion":"Atributo: Se refiere a una columna de una tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Qué sucede al intentar insertar NULL en una columna declarada NOT NULL?","opciones":["La columna se marca como opcional automáticamente","Se guarda 0 en lugar de NULL","El motor rechaza la operación con un error","Se guarda una cadena vacía"],"correcta":2,"explicacion":"NOT NULL es una restricción: la fila no se inserta ni se actualiza si el valor falta.","origen":"complemento","seccion":"Complemento · Integridad: las reglas que protegen los datos"}],"banco":[{"nivel":"Básico","pregunta":"En el modelo relacional, el número de atributos (columnas) de una relación se denomina:","opciones":["Cardinalidad","Instancia","Dominio","Grado"],"correcta":3,"explicacion":"El grado es la cantidad de atributos de la relación. La cardinalidad, en cambio, cuenta las tuplas (filas).","origen":"complemento","seccion":"Complemento · Del lenguaje cotidiano al modelo relacional"},{"nivel":"Básico","pregunta":"¿A qué concepto corresponde esta definición? «Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.»","opciones":["Base de datos","Tupla","SGBD","Tablas"],"correcta":0,"explicacion":"Base de datos: Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Básico","pregunta":"La definición estable de una tabla (su nombre y sus columnas), sin contar los datos que contiene hoy, se llama:","opciones":["Superclave","Instancia","Tupla","Esquema"],"correcta":3,"explicacion":"El esquema describe la estructura; la instancia son los datos concretos almacenados en un momento dado.","origen":"complemento","seccion":"Complemento · Del lenguaje cotidiano al modelo relacional"},{"nivel":"Básico","pregunta":"¿Qué describe mejor el concepto «SGBD»?","opciones":["Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos."],"correcta":2,"explicacion":"SGBD: Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Básico","pregunta":"¿Qué familia de instrucciones SQL se usa para crear y modificar la estructura de las tablas?","opciones":["DQL (Data Query Language)","DDL (Data Definition Language)","DCL (Data Control Language)","DML (Data Manipulation Language)"],"correcta":1,"explicacion":"DDL agrupa CREATE, ALTER y DROP. DML trabaja con los datos (INSERT, UPDATE, DELETE) y DQL con las consultas (SELECT).","origen":"complemento","seccion":"Complemento · SQL esencial: crear, insertar y consultar"},{"nivel":"Básico","pregunta":"¿A qué concepto corresponde esta definición? «Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.»","opciones":["Base de datos","Tupla","SGBD","Tablas"],"correcta":3,"explicacion":"Tablas: Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Básico","pregunta":"¿Qué exige la primera forma normal (1FN)?","opciones":["Que cada celda contenga un valor atómico, sin listas ni valores múltiples","Que no existan claves externas","Que cada tabla tenga exactamente una fila","Que todas las columnas sean de tipo texto"],"correcta":0,"explicacion":"1FN prohíbe grupos repetidos y listas dentro de una celda: cada intersección fila-columna guarda un solo valor.","origen":"complemento","seccion":"Complemento · Normalización en tres pasos"},{"nivel":"Básico","pregunta":"¿Qué describe mejor el concepto «Tupla»?","opciones":["Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores."],"correcta":3,"explicacion":"Tupla: Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Básico","pregunta":"¿Qué restricción impide que se repita un valor en una columna, como un correo electrónico?","opciones":["UNIQUE","FOREIGN KEY","CHECK","NOT NULL"],"correcta":0,"explicacion":"UNIQUE permite un solo valor repetido por columna (salvo NULL, según el motor); NOT NULL solo exige que el valor exista.","origen":"complemento","seccion":"Complemento · Errores frecuentes y buenas prácticas"},{"nivel":"Básico","pregunta":"¿A qué concepto corresponde esta definición? «Se refiere a una columna de una tabla.»","opciones":["Atributo","SGBD","Base de datos","Tablas"],"correcta":0,"explicacion":"Atributo: Se refiere a una columna de una tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Básico","pregunta":"¿Qué describe mejor el concepto «Relación»?","opciones":["Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos."],"correcta":2,"explicacion":"Relación: Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Básico","pregunta":"¿A qué concepto corresponde esta definición? «Un valor especial que significa que el valor es desconocido o no existe.»","opciones":["Base de datos","Tablas","Null","SGBD"],"correcta":2,"explicacion":"Null: Un valor especial que significa que el valor es desconocido o no existe.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Básico","pregunta":"¿Qué describe mejor el concepto «Claves»?","opciones":["Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Un modo de especificar que las tuplas se distingan entre sí. Esto se hace a través de los valores de sus atributos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos."],"correcta":1,"explicacion":"Claves: Un modo de especificar que las tuplas se distingan entre sí. Esto se hace a través de los valores de sus atributos. Es decir, los valores de los atributos de una tupla deben ser tales que puedan identificarse unívocamente.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Básico","pregunta":"¿A qué concepto corresponde esta definición? «Un conjunto de uno o varios atributos que, al unirlos, permiten identificar de manera unívoca una tupla de una tabla.»","opciones":["Tablas","Base de datos","SGBD","Superclave"],"correcta":3,"explicacion":"Superclave: Un conjunto de uno o varios atributos que, al unirlos, permiten identificar de manera unívoca una tupla de una tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Básico","pregunta":"¿Qué describe mejor el concepto «Clave primaria»?","opciones":["Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Un atributo elegido por el diseñador de la base de datos como medio principal para identificar la tupla en la tabla."],"correcta":3,"explicacion":"Clave primaria: Un atributo elegido por el diseñador de la base de datos como medio principal para identificar la tupla en la tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Básico","pregunta":"¿A qué concepto corresponde esta definición? «Un atributo de una tabla t1 que hace referencia a un atributo en t2.»","opciones":["Base de datos","SGBD","Clave externa","Tablas"],"correcta":2,"explicacion":"Clave externa: Un atributo de una tabla t1 que hace referencia a un atributo en t2.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Básico","pregunta":"¿Qué describe mejor el concepto «Entidades»?","opciones":["Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Representan objetos o conceptos del mundo real que son de interés para el sistema.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos."],"correcta":2,"explicacion":"Entidades: Representan objetos o conceptos del mundo real que son de interés para el sistema. Las entidades se representan mediante rectángulos en el diagrama ER y tienen atributos que describen sus características.","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Básico","pregunta":"¿A qué concepto corresponde esta definición? «Representan las asociaciones entre las entidades. Las relaciones se establecen cuando las entidades están relacionadas entre sí de alguna manera.»","opciones":["Relaciones","Base de datos","Tablas","SGBD"],"correcta":0,"explicacion":"Relaciones: Representan las asociaciones entre las entidades. Las relaciones se establecen cuando las entidades están relacionadas entre sí de alguna manera. Se representan mediante líneas que conectan las entidades en el diagrama ER y se les asigna un nombre que describe la naturaleza de la relación.","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Básico","pregunta":"¿Qué describe mejor el concepto «Cardinalidad»?","opciones":["Indica la cantidad de instancias de una entidad que pueden estar relacionadas con las instancias de otra entidad a través de una relación.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos."],"correcta":0,"explicacion":"Cardinalidad: Indica la cantidad de instancias de una entidad que pueden estar relacionadas con las instancias de otra entidad a través de una relación. La cardinalidad se expresa mediante notaciones como uno a uno (1:1), uno a muchos (1:N) o muchos a muchos (N:M).","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Básico","pregunta":"¿A qué concepto corresponde esta definición? «Estos se generan a partir de las cardinalidades. Los tipos de relación son: uno a uno, uno a muchos, muchos a muchos. La siguiente tabla ilustra el tipo de relación, su notación, definición y representación en el modelo E-R.»","opciones":["Tablas","SGBD","Base de datos","Tipos de relación"],"correcta":3,"explicacion":"Tipos de relación: Estos se generan a partir de las cardinalidades. Los tipos de relación son: uno a uno, uno a muchos, muchos a muchos. La siguiente tabla ilustra el tipo de relación, su notación, definición y representación en el modelo E-R.","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Básico","pregunta":"¿En qué sección se trató la siguiente idea? «Los datos son fundamentales para determinar el funcionamiento de muchas de las aplicaciones y sitios web actuales.»","opciones":["1. Introducción","1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales","2.1 Estructura de bases de datos relacionales:"],"correcta":0,"explicacion":"La idea pertenece a la sección «1. Introducción».","seccion":"1. Introducción"},{"nivel":"Básico","pregunta":"¿En qué sección se trató la siguiente idea? «Las Bases de Datos (BD) y los Sistemas Gestores de Bases de Datos (SGBD) se crearon para dar solución a las falencias de los sistemas de archivos de las aplicaciones que las precedieron.»","opciones":["1. Introducción","1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales","2.1 Estructura de bases de datos relacionales:"],"correcta":1,"explicacion":"La idea pertenece a la sección «1.1 ¿Qué son las Bases de Datos?».","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Básico","pregunta":"¿En qué sección se trató la siguiente idea? «De acuerdo con Abraham Silberschatz, el modelo relacional es hoy en día el principal modelo de datos para las aplicaciones comerciales de procesamiento de datos.»","opciones":["2.1 Estructura de bases de datos relacionales:","2. Bases de datos relacionales","1. Introducción","1.1 ¿Qué son las Bases de Datos?"],"correcta":1,"explicacion":"La idea pertenece a la sección «2. Bases de datos relacionales».","seccion":"2. Bases de datos relacionales"},{"nivel":"Básico","pregunta":"¿En qué sección se trató la siguiente idea? «Los siguientes conceptos son fundamentales en las bases de datos relacionales:»","opciones":["1. Introducción","2. Bases de datos relacionales","2.1 Estructura de bases de datos relacionales:","1.1 ¿Qué son las Bases de Datos?"],"correcta":2,"explicacion":"La idea pertenece a la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Básico","pregunta":"¿En qué sección se trató la siguiente idea? «El modelo Entidad-Relación (ER) y el modelo relacional son dos enfoques diferentes para diseñar y representar una base de datos.»","opciones":["1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales","3. Modelo entidad relación","1. Introducción"],"correcta":2,"explicacion":"La idea pertenece a la sección «3. Modelo entidad relación».","seccion":"3. Modelo entidad relación"},{"nivel":"Básico","pregunta":"¿En qué sección se trató la siguiente idea? «Representan objetos o conceptos del mundo real que son de interés para el sistema.»","opciones":["2. Bases de datos relacionales","1. Introducción","1.1 ¿Qué son las Bases de Datos?","3.1 Componentes del modelo entidad-relación"],"correcta":3,"explicacion":"La idea pertenece a la sección «3.1 Componentes del modelo entidad-relación».","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Básico","pregunta":"¿En qué sección se trató la siguiente idea? «Entre las tablas: empleado y coche de la empresa.»","opciones":["1. Introducción","2. Bases de datos relacionales","1.1 ¿Qué son las Bases de Datos?","3.2 Ejemplo de relaciones"],"correcta":3,"explicacion":"La idea pertenece a la sección «3.2 Ejemplo de relaciones».","seccion":"3.2 Ejemplo de relaciones"},{"nivel":"Intermedio","pregunta":"Un atributo que podría identificar de forma única cada fila, pero que no fue elegido como identificador oficial, se denomina:","opciones":["Clave candidata","Clave primaria","Clave externa","Atributo derivado"],"correcta":0,"explicacion":"Toda clave primaria fue antes una clave candidata. Las candidatas no elegidas quedan como claves alternativas.","origen":"complemento","seccion":"Complemento · Del lenguaje cotidiano al modelo relacional"},{"nivel":"Intermedio","pregunta":"Completa la definición: «Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar ________ a un surtido aleatorio de datos.»","opciones":["SGBD","Tupla","Base de datos","Tablas"],"correcta":2,"explicacion":"Base de datos: Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Intermedio","pregunta":"Para combinar filas de dos tablas usando la clave externa que las relaciona se utiliza:","opciones":["DROP TABLE","GROUP BY","JOIN … ON","ORDER BY"],"correcta":2,"explicacion":"JOIN combina tablas y la cláusula ON indica la condición de comparación entre sus columnas.","origen":"complemento","seccion":"Complemento · SQL esencial: crear, insertar y consultar"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Base de datos»?","opciones":["1. Introducción","2. Bases de datos relacionales","1.1 ¿Qué son las Bases de Datos?","2.1 Estructura de bases de datos relacionales:"],"correcta":2,"explicacion":"«Base de datos» apareció en la sección «1.1 ¿Qué son las Bases de Datos?».","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Intermedio","pregunta":"Una tabla está en segunda forma normal (2FN) cuando cumple 1FN y además:","opciones":["Ningún atributo no clave depende solo de una parte de la clave primaria","Tiene una sola columna por tabla","Todas sus columnas son obligatorias","No tiene claves externas"],"correcta":0,"explicacion":"2FN elimina las dependencias parciales: cada atributo no clave debe depender de la clave primaria completa.","origen":"complemento","seccion":"Complemento · Normalización en tres pasos"},{"nivel":"Intermedio","pregunta":"Completa la definición: «Un sistema gestor de bases de datos (________) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.»","opciones":["Tupla","SGBD","Tablas","Base de datos"],"correcta":1,"explicacion":"SGBD: Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Intermedio","pregunta":"La regla que impide que una clave externa apunte a una fila que no existe se llama:","opciones":["Integridad de entidad","Integridad referencial","Integridad de dominio","Normalización"],"correcta":1,"explicacion":"La integridad referencial garantiza que cada referencia entre tablas apunte a una fila válida.","origen":"complemento","seccion":"Complemento · Integridad: las reglas que protegen los datos"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «SGBD»?","opciones":["1. Introducción","2.1 Estructura de bases de datos relacionales:","1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales"],"correcta":2,"explicacion":"«SGBD» apareció en la sección «1.1 ¿Qué son las Bases de Datos?».","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Intermedio","pregunta":"En una relación uno a muchos (1:N), ¿en qué tabla se coloca la clave externa?","opciones":["En la tabla del lado «uno»","En una tabla intermedia obligatoria","En ambas tablas a la vez","En la tabla del lado «muchos»"],"correcta":3,"explicacion":"Cada fila del lado «muchos» apunta a una fila del lado «uno», por eso la clave externa vive en el lado «muchos».","origen":"complemento","seccion":"Complemento · Cardinalidad y tablas intermedias con un caso real"},{"nivel":"Intermedio","pregunta":"Completa la definición: «Las ________ son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.»","opciones":["Tupla","Base de datos","SGBD","Tablas"],"correcta":3,"explicacion":"Tablas: Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Tablas»?","opciones":["2.1 Estructura de bases de datos relacionales:","1. Introducción","2. Bases de datos relacionales","1.1 ¿Qué son las Bases de Datos?"],"correcta":0,"explicacion":"«Tablas» apareció en la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"Completa la definición: «Una fila de una tabla (un registro). En terminología matemática, una ________ es sencillamente una secuencia (o lista) de valores.»","opciones":["Tablas","SGBD","Base de datos","Tupla"],"correcta":3,"explicacion":"Tupla: Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Tupla»?","opciones":["2.1 Estructura de bases de datos relacionales:","2. Bases de datos relacionales","1.1 ¿Qué son las Bases de Datos?","1. Introducción"],"correcta":0,"explicacion":"«Tupla» apareció en la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Atributo»?","opciones":["2. Bases de datos relacionales","1.1 ¿Qué son las Bases de Datos?","1. Introducción","2.1 Estructura de bases de datos relacionales:"],"correcta":3,"explicacion":"«Atributo» apareció en la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Relación»?","opciones":["1. Introducción","1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales","2.1 Estructura de bases de datos relacionales:"],"correcta":3,"explicacion":"«Relación» apareció en la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Null»?","opciones":["1. Introducción","1.1 ¿Qué son las Bases de Datos?","2.1 Estructura de bases de datos relacionales:","2. Bases de datos relacionales"],"correcta":2,"explicacion":"«Null» apareció en la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Claves»?","opciones":["2.1 Estructura de bases de datos relacionales:","1. Introducción","1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales"],"correcta":0,"explicacion":"«Claves» apareció en la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Superclave»?","opciones":["2.1 Estructura de bases de datos relacionales:","2. Bases de datos relacionales","1. Introducción","1.1 ¿Qué son las Bases de Datos?"],"correcta":0,"explicacion":"«Superclave» apareció en la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Clave primaria»?","opciones":["1.1 ¿Qué son las Bases de Datos?","2.1 Estructura de bases de datos relacionales:","2. Bases de datos relacionales","1. Introducción"],"correcta":1,"explicacion":"«Clave primaria» apareció en la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Clave externa»?","opciones":["2. Bases de datos relacionales","1.1 ¿Qué son las Bases de Datos?","2.1 Estructura de bases de datos relacionales:","1. Introducción"],"correcta":2,"explicacion":"«Clave externa» apareció en la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"Completa la definición: «Representan objetos o conceptos del mundo real que son de interés para el sistema. Las ________ se representan mediante rectángulos en el diagrama ER y tienen atributos que describen sus características.»","opciones":["Entidades","Base de datos","SGBD","Tablas"],"correcta":0,"explicacion":"Entidades: Representan objetos o conceptos del mundo real que son de interés para el sistema. Las entidades se representan mediante rectángulos en el diagrama ER y tienen atributos que describen sus características.","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Entidades»?","opciones":["1. Introducción","1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales","3.1 Componentes del modelo entidad-relación"],"correcta":3,"explicacion":"«Entidades» apareció en la sección «3.1 Componentes del modelo entidad-relación».","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"Completa la definición: «Representan las asociaciones entre las entidades. Las ________ se establecen cuando las entidades están relacionadas entre sí de alguna manera.»","opciones":["Relaciones","Tablas","Base de datos","SGBD"],"correcta":0,"explicacion":"Relaciones: Representan las asociaciones entre las entidades. Las relaciones se establecen cuando las entidades están relacionadas entre sí de alguna manera. Se representan mediante líneas que conectan las entidades en el diagrama ER y se les asigna un nombre que describe la naturaleza de la relación.","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Relaciones»?","opciones":["3.1 Componentes del modelo entidad-relación","1. Introducción","1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales"],"correcta":0,"explicacion":"«Relaciones» apareció en la sección «3.1 Componentes del modelo entidad-relación».","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"Completa la definición: «Indica la cantidad de instancias de una entidad que pueden estar relacionadas con las instancias de otra entidad a través de una relación. La ________ se expresa mediante notaciones como uno a uno (1:1), uno a muchos (1:N) o muchos a muchos (N:M).»","opciones":["SGBD","Cardinalidad","Tablas","Base de datos"],"correcta":1,"explicacion":"Cardinalidad: Indica la cantidad de instancias de una entidad que pueden estar relacionadas con las instancias de otra entidad a través de una relación. La cardinalidad se expresa mediante notaciones como uno a uno (1:1), uno a muchos (1:N) o muchos a muchos (N:M).","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Cardinalidad»?","opciones":["3.1 Componentes del modelo entidad-relación","1.1 ¿Qué son las Bases de Datos?","1. Introducción","2. Bases de datos relacionales"],"correcta":0,"explicacion":"«Cardinalidad» apareció en la sección «3.1 Componentes del modelo entidad-relación».","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"Completa la definición: «Estos se generan a partir de las cardinalidades. Los ________ son: uno a uno, uno a muchos, muchos a muchos. La siguiente tabla ilustra el tipo de relación, su notación, definición y representación en el modelo E-R.»","opciones":["Tablas","SGBD","Tipos de relación","Base de datos"],"correcta":2,"explicacion":"Tipos de relación: Estos se generan a partir de las cardinalidades. Los tipos de relación son: uno a uno, uno a muchos, muchos a muchos. La siguiente tabla ilustra el tipo de relación, su notación, definición y representación en el modelo E-R.","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"¿En qué sección de la sesión se explicó «Tipos de relación»?","opciones":["2. Bases de datos relacionales","3.1 Componentes del modelo entidad-relación","1. Introducción","1.1 ¿Qué son las Bases de Datos?"],"correcta":1,"explicacion":"«Tipos de relación» apareció en la sección «3.1 Componentes del modelo entidad-relación».","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Base de datos»?","opciones":["Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores."],"correcta":2,"explicacion":"Base de datos: Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «SGBD»?","opciones":["Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores."],"correcta":0,"explicacion":"SGBD: Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Tablas»?","opciones":["Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos."],"correcta":0,"explicacion":"Tablas: Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Tupla»?","opciones":["Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos."],"correcta":1,"explicacion":"Tupla: Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Atributo»?","opciones":["Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Se refiere a una columna de una tabla.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos."],"correcta":2,"explicacion":"Atributo: Se refiere a una columna de una tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Relación»?","opciones":["Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla"],"correcta":3,"explicacion":"Relación: Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Null»?","opciones":["Un valor especial que significa que el valor es desconocido o no existe.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos."],"correcta":0,"explicacion":"Null: Un valor especial que significa que el valor es desconocido o no existe.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Claves»?","opciones":["Un modo de especificar que las tuplas se distingan entre sí. Esto se hace a través de los valores de sus atributos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos."],"correcta":0,"explicacion":"Claves: Un modo de especificar que las tuplas se distingan entre sí. Esto se hace a través de los valores de sus atributos. Es decir, los valores de los atributos de una tupla deben ser tales que puedan identificarse unívocamente.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Superclave»?","opciones":["Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Un conjunto de uno o varios atributos que, al unirlos, permiten identificar de manera unívoca una tupla de una tabla.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos."],"correcta":1,"explicacion":"Superclave: Un conjunto de uno o varios atributos que, al unirlos, permiten identificar de manera unívoca una tupla de una tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Clave primaria»?","opciones":["Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Un atributo elegido por el diseñador de la base de datos como medio principal para identificar la tupla en la tabla.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos."],"correcta":2,"explicacion":"Clave primaria: Un atributo elegido por el diseñador de la base de datos como medio principal para identificar la tupla en la tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Clave externa»?","opciones":["Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Un atributo de una tabla t1 que hace referencia a un atributo en t2.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos."],"correcta":2,"explicacion":"Clave externa: Un atributo de una tabla t1 que hace referencia a un atributo en t2.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Entidades»?","opciones":["Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Representan objetos o conceptos del mundo real que son de interés para el sistema."],"correcta":3,"explicacion":"Entidades: Representan objetos o conceptos del mundo real que son de interés para el sistema. Las entidades se representan mediante rectángulos en el diagrama ER y tienen atributos que describen sus características.","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Relaciones»?","opciones":["Representan las asociaciones entre las entidades. Las relaciones se establecen cuando las entidades están relacionadas entre sí de alguna manera.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos."],"correcta":0,"explicacion":"Relaciones: Representan las asociaciones entre las entidades. Las relaciones se establecen cuando las entidades están relacionadas entre sí de alguna manera. Se representan mediante líneas que conectan las entidades en el diagrama ER y se les asigna un nombre que describe la naturaleza de la relación.","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Cardinalidad»?","opciones":["Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Indica la cantidad de instancias de una entidad que pueden estar relacionadas con las instancias de otra entidad a través de una relación.","Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos."],"correcta":1,"explicacion":"Cardinalidad: Indica la cantidad de instancias de una entidad que pueden estar relacionadas con las instancias de otra entidad a través de una relación. La cardinalidad se expresa mediante notaciones como uno a uno (1:1), uno a muchos (1:N) o muchos a muchos (N:M).","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"¿Qué describe mejor el concepto «Tipos de relación»?","opciones":["Una colección de datos lógicamente coherente con algún tipo de significado inherente. No es correcto denominar base de datos a un surtido aleatorio de datos.","Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Estos se generan a partir de las cardinalidades. Los tipos de relación son: uno a uno, uno a muchos, muchos a muchos.","Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos."],"correcta":2,"explicacion":"Tipos de relación: Estos se generan a partir de las cardinalidades. Los tipos de relación son: uno a uno, uno a muchos, muchos a muchos. La siguiente tabla ilustra el tipo de relación, su notación, definición y representación en el modelo E-R.","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"¿En qué sección se trató la siguiente idea? «Los datos son fundamentales para determinar el funcionamiento de muchas de las aplicaciones y sitios web actuales.»","opciones":["1. Introducción","1.1 ¿Qué son las Bases de Datos?","2.1 Estructura de bases de datos relacionales:","2. Bases de datos relacionales"],"correcta":0,"explicacion":"La idea pertenece a la sección «1. Introducción».","seccion":"1. Introducción"},{"nivel":"Intermedio","pregunta":"¿En qué sección se trató la siguiente idea? «Las Bases de Datos (BD) y los Sistemas Gestores de Bases de Datos (SGBD) se crearon para dar solución a las falencias de los sistemas de archivos de las aplicaciones que las precedieron.»","opciones":["2. Bases de datos relacionales","1.1 ¿Qué son las Bases de Datos?","2.1 Estructura de bases de datos relacionales:","1. Introducción"],"correcta":1,"explicacion":"La idea pertenece a la sección «1.1 ¿Qué son las Bases de Datos?».","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Intermedio","pregunta":"¿En qué sección se trató la siguiente idea? «De acuerdo con Abraham Silberschatz, el modelo relacional es hoy en día el principal modelo de datos para las aplicaciones comerciales de procesamiento de datos.»","opciones":["1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales","2.1 Estructura de bases de datos relacionales:","1. Introducción"],"correcta":1,"explicacion":"La idea pertenece a la sección «2. Bases de datos relacionales».","seccion":"2. Bases de datos relacionales"},{"nivel":"Intermedio","pregunta":"¿En qué sección se trató la siguiente idea? «Los siguientes conceptos son fundamentales en las bases de datos relacionales:»","opciones":["1.1 ¿Qué son las Bases de Datos?","1. Introducción","2. Bases de datos relacionales","2.1 Estructura de bases de datos relacionales:"],"correcta":3,"explicacion":"La idea pertenece a la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Intermedio","pregunta":"¿En qué sección se trató la siguiente idea? «El modelo Entidad-Relación (ER) y el modelo relacional son dos enfoques diferentes para diseñar y representar una base de datos.»","opciones":["3. Modelo entidad relación","1. Introducción","1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales"],"correcta":0,"explicacion":"La idea pertenece a la sección «3. Modelo entidad relación».","seccion":"3. Modelo entidad relación"},{"nivel":"Intermedio","pregunta":"¿En qué sección se trató la siguiente idea? «Representan objetos o conceptos del mundo real que son de interés para el sistema.»","opciones":["1. Introducción","3.1 Componentes del modelo entidad-relación","1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales"],"correcta":1,"explicacion":"La idea pertenece a la sección «3.1 Componentes del modelo entidad-relación».","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Intermedio","pregunta":"¿En qué sección se trató la siguiente idea? «Entre las tablas: empleado y coche de la empresa.»","opciones":["2. Bases de datos relacionales","3.2 Ejemplo de relaciones","1. Introducción","1.1 ¿Qué son las Bases de Datos?"],"correcta":1,"explicacion":"La idea pertenece a la sección «3.2 Ejemplo de relaciones».","seccion":"3.2 Ejemplo de relaciones"},{"nivel":"Avanzado","pregunta":"¿Qué ocurre si ejecutas DELETE FROM estudiantes; sin cláusula WHERE?","opciones":["Se elimina la tabla completa con su estructura","El motor rechaza la instrucción por seguridad","Solo se elimina la primera fila","Se eliminan todas las filas de la tabla, pero la tabla sigue existiendo"],"correcta":3,"explicacion":"DELETE sin WHERE borra todas las filas. Para eliminar la estructura completa se usa DROP TABLE.","origen":"complemento","seccion":"Complemento · SQL esencial: crear, insertar y consultar"},{"nivel":"Avanzado","pregunta":"Una fila completa de una tabla, es decir, un registro, recibe el nombre de:","opciones":["Tablas","SGBD","Tupla","Base de datos"],"correcta":2,"explicacion":"Tupla: Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Qué problema resuelve la tercera forma normal (3FN)?","opciones":["La falta de índices en las consultas","Las dependencias transitivas entre atributos que no son clave","Los permisos de usuario mal asignados","Los valores duplicados en una misma celda"],"correcta":1,"explicacion":"3FN exige que un atributo no clave no dependa de otro atributo no clave, evitando duplicidad y anomalías de actualización.","origen":"complemento","seccion":"Complemento · Normalización en tres pasos"},{"nivel":"Avanzado","pregunta":"Una columna de una tabla, que describe una característica del registro, recibe el nombre de:","opciones":["SGBD","Tablas","Atributo","Base de datos"],"correcta":2,"explicacion":"Atributo: Se refiere a una columna de una tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Qué sucede al intentar insertar NULL en una columna declarada NOT NULL?","opciones":["La columna se marca como opcional automáticamente","Se guarda 0 en lugar de NULL","El motor rechaza la operación con un error","Se guarda una cadena vacía"],"correcta":2,"explicacion":"NOT NULL es una restricción: la fila no se inserta ni se actualiza si el valor falta.","origen":"complemento","seccion":"Complemento · Integridad: las reglas que protegen los datos"},{"nivel":"Avanzado","pregunta":"El valor que indica que un dato es desconocido o que no existe se denomina:","opciones":["Null","SGBD","Base de datos","Tablas"],"correcta":0,"explicacion":"Null: Un valor especial que significa que el valor es desconocido o no existe.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Por qué NULL = NULL no se evalúa como verdadero en SQL?","opciones":["Porque NULL solo existe en MySQL","Porque NULL siempre vale 0","Porque NULL representa un valor desconocido y no se puede afirmar que dos desconocidos sean iguales","Porque el motor compara solo textos"],"correcta":2,"explicacion":"La comparación con NULL produce un resultado desconocido; por eso se usa IS NULL o IS NOT NULL.","origen":"complemento","seccion":"Complemento · Integridad: las reglas que protegen los datos"},{"nivel":"Avanzado","pregunta":"Un conjunto de uno o varios atributos que, al unirlos, permite identificar de manera unívoca una fila se denomina:","opciones":["Base de datos","Tablas","Superclave","SGBD"],"correcta":2,"explicacion":"Superclave: Un conjunto de uno o varios atributos que, al unirlos, permiten identificar de manera unívoca una tupla de una tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Cómo se implementa una relación muchos a muchos (N:M) entre estudiantes y cursos?","opciones":["Con una clave externa en la tabla estudiantes","Con una tabla intermedia que contiene las claves externas de ambas tablas","Con una clave externa en la tabla cursos","Duplicando las columnas de cursos dentro de estudiantes"],"correcta":1,"explicacion":"La tabla intermedia (por ejemplo, inscripciones) guarda un par estudiante_id + curso_id por cada relación.","origen":"complemento","seccion":"Complemento · Cardinalidad y tablas intermedias con un caso real"},{"nivel":"Avanzado","pregunta":"En el diseño de una tabla, el atributo (o conjunto de atributos) que se elige para identificar de forma única cada fila se denomina:","opciones":["SGBD","Tablas","Clave primaria","Base de datos"],"correcta":2,"explicacion":"Clave primaria: Un atributo elegido por el diseñador de la base de datos como medio principal para identificar la tupla en la tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Por qué suele ser mala idea usar la cédula o el correo de una persona como clave primaria?","opciones":["Porque impiden crear claves externas","Porque SQL no permite usar texto como clave","Porque ocupan demasiado espacio en disco","Porque son datos que pueden cambiar y obligan a actualizar todas las referencias"],"correcta":3,"explicacion":"Una clave primaria debe ser estable. Los datos personales cambian y, si se usan como clave, hay que propagar la actualización a todas las tablas relacionadas.","origen":"complemento","seccion":"Complemento · Errores frecuentes y buenas prácticas"},{"nivel":"Avanzado","pregunta":"Un atributo que hace referencia a un atributo de otra tabla para establecer una relación se denomina:","opciones":["Clave externa","Tablas","SGBD","Base de datos"],"correcta":0,"explicacion":"Clave externa: Un atributo de una tabla t1 que hace referencia a un atributo en t2.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"Los objetos o conceptos del mundo real que son de interés para el sistema se denominan:","opciones":["SGBD","Tablas","Base de datos","Entidades"],"correcta":3,"explicacion":"Entidades: Representan objetos o conceptos del mundo real que son de interés para el sistema. Las entidades se representan mediante rectángulos en el diagrama ER y tienen atributos que describen sus características.","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Avanzado","pregunta":"La cantidad de instancias de una entidad que pueden relacionarse con las instancias de otra entidad se denomina:","opciones":["Base de datos","SGBD","Cardinalidad","Tablas"],"correcta":2,"explicacion":"Cardinalidad: Indica la cantidad de instancias de una entidad que pueden estar relacionadas con las instancias de otra entidad a través de una relación. La cardinalidad se expresa mediante notaciones como uno a uno (1:1), uno a muchos (1:N) o muchos a muchos (N:M).","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Avanzado","pregunta":"¿Cuál de estos pares concepto–definición es INCORRECTO?","opciones":["SGBD — Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Tupla — Una colección de datos lógicamente coherente con algún tipo de significado inherente.","Base de datos — Una colección de datos lógicamente coherente con algún tipo de significado inherente.","Tablas — Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos."],"correcta":1,"explicacion":"El par incorrecto mezcla «Tupla» con la definición de «Base de datos». La definición de «Tupla» es: Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Cuál de estas afirmaciones es correcta?","opciones":["SGBD — Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Tablas — Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","Atributo — Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","Tupla — Se refiere a una columna de una tabla."],"correcta":0,"explicacion":"SGBD: Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Avanzado","pregunta":"¿Cuál de estos pares concepto–definición es INCORRECTO?","opciones":["Tupla — Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","Atributo — Se refiere a una columna de una tabla.","SGBD — Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Tablas — Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos."],"correcta":2,"explicacion":"El par incorrecto mezcla «SGBD» con la definición de «Tablas». La definición de «SGBD» es: Un sistema gestor de bases de datos (SGBD) consiste en una colección de datos interrelacionados y un conjunto de programas para acceder a dichos datos.","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Avanzado","pregunta":"¿Cuál de estas afirmaciones es correcta?","opciones":["Tablas — Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Relación — Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Atributo — Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla","Tupla — Se refiere a una columna de una tabla."],"correcta":0,"explicacion":"Tablas: Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Cuál de estos pares concepto–definición es INCORRECTO?","opciones":["Tablas — Las tablas son estructuras fundamentales que se utilizan para organizar y almacenar los datos de una base de datos.","Relación — Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla","Atributo — Se refiere a una columna de una tabla.","Tupla — Se refiere a una columna de una tabla."],"correcta":3,"explicacion":"El par incorrecto mezcla «Tupla» con la definición de «Atributo». La definición de «Tupla» es: Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Cuál de estas afirmaciones es correcta?","opciones":["Relación — Un valor especial que significa que el valor es desconocido o no existe.","Tupla — Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","Null — Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","Atributo — Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla"],"correcta":1,"explicacion":"Tupla: Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Cuál de estos pares concepto–definición es INCORRECTO?","opciones":["Relación — Un valor especial que significa que el valor es desconocido o no existe.","Null — Un valor especial que significa que el valor es desconocido o no existe.","Atributo — Se refiere a una columna de una tabla.","Tupla — Una fila de una tabla (un registro). En terminología matemática, una tupla es sencillamente una secuencia (o lista) de valores."],"correcta":0,"explicacion":"El par incorrecto mezcla «Relación» con la definición de «Null». La definición de «Relación» es: Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Cuál de estas afirmaciones es correcta?","opciones":["Null — Un modo de especificar que las tuplas se distingan entre sí. Esto se hace a través de los valores de sus atributos.","Claves — Se refiere a una columna de una tabla.","Relación — Un valor especial que significa que el valor es desconocido o no existe.","Atributo — Se refiere a una columna de una tabla."],"correcta":3,"explicacion":"Atributo: Se refiere a una columna de una tabla.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Cuál de estos pares concepto–definición es INCORRECTO?","opciones":["Null — Un valor especial que significa que el valor es desconocido o no existe.","Atributo — Se refiere a una columna de una tabla.","Relación — Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla","Claves — Se refiere a una columna de una tabla."],"correcta":3,"explicacion":"El par incorrecto mezcla «Claves» con la definición de «Atributo». La definición de «Claves» es: Un modo de especificar que las tuplas se distingan entre sí. Esto se hace a través de los valores de sus atributos. Es decir, los valores de los atributos de una tupla deben ser tales que puedan identificarse unívocamente.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Cuál de estas afirmaciones es correcta?","opciones":["Claves — Un conjunto de uno o varios atributos que, al unirlos, permiten identificar de manera unívoca una tupla de una tabla.","Null — Un modo de especificar que las tuplas se distingan entre sí. Esto se hace a través de los valores de sus atributos.","Relación — Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla","Superclave — Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla"],"correcta":2,"explicacion":"Relación: Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Cuál de estos pares concepto–definición es INCORRECTO?","opciones":["Null — Un valor especial que significa que el valor es desconocido o no existe.","Claves — Un modo de especificar que las tuplas se distingan entre sí. Esto se hace a través de los valores de sus atributos.","Relación — Un valor especial que significa que el valor es desconocido o no existe.","Superclave — Un conjunto de uno o varios atributos que, al unirlos, permiten identificar de manera unívoca una tupla de una tabla."],"correcta":2,"explicacion":"El par incorrecto mezcla «Relación» con la definición de «Null». La definición de «Relación» es: Se refiere a que un atributo de una tabla hace referencia al atributo de otra tabla","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿Cuál de estas afirmaciones es correcta?","opciones":["Null — Un valor especial que significa que el valor es desconocido o no existe.","Claves — Un conjunto de uno o varios atributos que, al unirlos, permiten identificar de manera unívoca una tupla de una tabla.","Superclave — Un atributo elegido por el diseñador de la base de datos como medio principal para identificar la tupla en la tabla.","Clave primaria — Un valor especial que significa que el valor es desconocido o no existe."],"correcta":0,"explicacion":"Null: Un valor especial que significa que el valor es desconocido o no existe.","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿En qué sección se trató la siguiente idea? «Los datos son fundamentales para determinar el funcionamiento de muchas de las aplicaciones y sitios web actuales.»","opciones":["2. Bases de datos relacionales","1.1 ¿Qué son las Bases de Datos?","1. Introducción","2.1 Estructura de bases de datos relacionales:"],"correcta":2,"explicacion":"La idea pertenece a la sección «1. Introducción».","seccion":"1. Introducción"},{"nivel":"Avanzado","pregunta":"¿En qué sección se trató la siguiente idea? «Las Bases de Datos (BD) y los Sistemas Gestores de Bases de Datos (SGBD) se crearon para dar solución a las falencias de los sistemas de archivos de las aplicaciones que las precedieron.»","opciones":["1.1 ¿Qué son las Bases de Datos?","1. Introducción","2. Bases de datos relacionales","2.1 Estructura de bases de datos relacionales:"],"correcta":0,"explicacion":"La idea pertenece a la sección «1.1 ¿Qué son las Bases de Datos?».","seccion":"1.1 ¿Qué son las Bases de Datos?"},{"nivel":"Avanzado","pregunta":"¿En qué sección se trató la siguiente idea? «De acuerdo con Abraham Silberschatz, el modelo relacional es hoy en día el principal modelo de datos para las aplicaciones comerciales de procesamiento de datos.»","opciones":["2. Bases de datos relacionales","1. Introducción","2.1 Estructura de bases de datos relacionales:","1.1 ¿Qué son las Bases de Datos?"],"correcta":0,"explicacion":"La idea pertenece a la sección «2. Bases de datos relacionales».","seccion":"2. Bases de datos relacionales"},{"nivel":"Avanzado","pregunta":"¿En qué sección se trató la siguiente idea? «Los siguientes conceptos son fundamentales en las bases de datos relacionales:»","opciones":["1.1 ¿Qué son las Bases de Datos?","2.1 Estructura de bases de datos relacionales:","2. Bases de datos relacionales","1. Introducción"],"correcta":1,"explicacion":"La idea pertenece a la sección «2.1 Estructura de bases de datos relacionales:».","seccion":"2.1 Estructura de bases de datos relacionales:"},{"nivel":"Avanzado","pregunta":"¿En qué sección se trató la siguiente idea? «El modelo Entidad-Relación (ER) y el modelo relacional son dos enfoques diferentes para diseñar y representar una base de datos.»","opciones":["1.1 ¿Qué son las Bases de Datos?","3. Modelo entidad relación","2. Bases de datos relacionales","1. Introducción"],"correcta":1,"explicacion":"La idea pertenece a la sección «3. Modelo entidad relación».","seccion":"3. Modelo entidad relación"},{"nivel":"Avanzado","pregunta":"¿En qué sección se trató la siguiente idea? «Representan objetos o conceptos del mundo real que son de interés para el sistema.»","opciones":["1.1 ¿Qué son las Bases de Datos?","1. Introducción","2. Bases de datos relacionales","3.1 Componentes del modelo entidad-relación"],"correcta":3,"explicacion":"La idea pertenece a la sección «3.1 Componentes del modelo entidad-relación».","seccion":"3.1 Componentes del modelo entidad-relación"},{"nivel":"Avanzado","pregunta":"¿En qué sección se trató la siguiente idea? «Entre las tablas: empleado y coche de la empresa.»","opciones":["3.2 Ejemplo de relaciones","1. Introducción","1.1 ¿Qué son las Bases de Datos?","2. Bases de datos relacionales"],"correcta":0,"explicacion":"La idea pertenece a la sección «3.2 Ejemplo de relaciones».","seccion":"3.2 Ejemplo de relaciones"}]};
+  const LETRAS = ['A', 'B', 'C', 'D', 'E'];
+
+  const estado = {
+    filtro: 'Todos',
+    preguntas: [],
+    indice: 0,
+    aciertos: 0,
+    respondida: false,
+    porNivel: {},
+    falladas: [],
+  };
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => [...document.querySelectorAll(selector)];
+  const esc = (texto) => String(texto == null ? '' : texto)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  function mezclar(lista) {
+    const copia = [...lista];
+    for (let i = copia.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copia[i], copia[j]] = [copia[j], copia[i]];
+    }
+    return copia;
+  }
+
+  function seleccionarPreguntas() {
+    const banco = DATA.banco && DATA.banco.length ? DATA.banco : DATA.preguntas;
+
+    if (estado.filtro !== 'Todos') {
+      return mezclar(banco.filter((pregunta) => pregunta.nivel === estado.filtro)).slice(0, 5);
+    }
+
+    // En cada intento se eligen 5 por nivel: 3 del complemento y 2 de la sesión.
+    const seleccion = [];
+    for (const nivel of ['Básico', 'Intermedio', 'Avanzado']) {
+      const delNivel = mezclar(banco.filter((pregunta) => pregunta.nivel === nivel));
+      const complemento = delNivel.filter((pregunta) => pregunta.origen === 'complemento');
+      const sesion = delNivel.filter((pregunta) => pregunta.origen !== 'complemento');
+      const elegidas = [...complemento.slice(0, 3), ...sesion.slice(0, 2)];
+
+      if (elegidas.length < 5) {
+        for (const pregunta of delNivel) {
+          if (elegidas.length >= 5) break;
+          if (!elegidas.includes(pregunta)) elegidas.push(pregunta);
+        }
+      }
+      seleccion.push(...elegidas.slice(0, 5));
+    }
+
+    // Si algún nivel no alcanzó 5, completa con el resto del banco.
+    if (seleccion.length < 15) {
+      for (const pregunta of mezclar(banco)) {
+        if (seleccion.length >= 15) break;
+        if (!seleccion.includes(pregunta)) seleccion.push(pregunta);
+      }
+    }
+
+    return seleccion;
+  }
+
+  function iniciarQuiz(filtro) {
+    estado.filtro = filtro || 'Todos';
+    const base = seleccionarPreguntas();
+
+    estado.preguntas = mezclar(base).map((pregunta) => {
+      const opciones = mezclar(pregunta.opciones.map((texto, indice) => ({
+        texto,
+        correcta: indice === pregunta.correcta,
+      })));
+      return {
+        ...pregunta,
+        opciones: opciones.map((opcion) => opcion.texto),
+        correcta: opciones.findIndex((opcion) => opcion.correcta),
+      };
+    });
+    estado.indice = 0;
+    estado.aciertos = 0;
+    estado.respondida = false;
+    estado.porNivel = {};
+    estado.falladas = [];
+
+    $$('.filtro').forEach((boton) => {
+      boton.classList.toggle('activo', boton.dataset.nivel === estado.filtro);
+    });
+    renderizarPregunta();
+  }
+
+  function actualizarMarcador() {
+    $('#marcador').innerHTML = 'Aciertos: <b>' + estado.aciertos + '</b>';
+    const total = estado.preguntas.length || 1;
+    const avance = Math.round((estado.indice / total) * 100);
+    $('#barra-progreso').style.width = avance + '%';
+    const barra = $('.barra');
+    barra.setAttribute('aria-valuenow', String(avance));
+  }
+
+  function renderizarPregunta() {
+    const contenedor = $('#quiz');
+    actualizarMarcador();
+
+    if (!estado.preguntas.length) {
+      contenedor.innerHTML = '<div class="pregunta-card"><p class="vacio">No hay preguntas para este nivel.</p></div>';
+      return;
+    }
+
+    if (estado.indice >= estado.preguntas.length) {
+      renderizarResultado();
+      return;
+    }
+
+    const pregunta = estado.preguntas[estado.indice];
+    estado.respondida = false;
+
+    contenedor.innerHTML =
+      '<div class="pregunta-card">' +
+        '<div class="pregunta-meta">' +
+          '<span class="nivel ' + esc(pregunta.nivel.toLowerCase()) + '">' + esc(pregunta.nivel) + '</span>' +
+          '<span class="pregunta-num">Pregunta ' + (estado.indice + 1) + ' de ' + estado.preguntas.length + '</span>' +
+          (pregunta.origen === 'complemento' ? '<span class="origen" title="Pregunta del material complementario">Complemento</span>' : '') +
+        '</div>' +
+        '<h2>' + esc(pregunta.pregunta) + '</h2>' +
+        '<div class="opciones" id="opciones">' +
+          pregunta.opciones.map((texto, indice) =>
+            '<button class="opcion" data-indice="' + indice + '">' +
+              '<span class="letra">' + (LETRAS[indice] || indice + 1) + '</span>' +
+              '<span>' + esc(texto) + '</span>' +
+            '</button>'
+          ).join('') +
+        '</div>' +
+        '<div class="feedback" id="feedback" aria-live="polite"></div>' +
+        '<div class="quiz-pie">' +
+          '<button class="btn primario oculto" id="siguiente">Siguiente pregunta →</button>' +
+          '<button class="btn oculto" id="reiniciar">Reiniciar quiz</button>' +
+        '</div>' +
+      '</div>';
+
+    $$('#opciones .opcion').forEach((boton) => {
+      boton.addEventListener('click', () => responder(Number(boton.dataset.indice)));
+    });
+    $('#reiniciar').addEventListener('click', () => iniciarQuiz(estado.filtro));
+    $('#siguiente').addEventListener('click', () => {
+      estado.indice += 1;
+      renderizarPregunta();
+    });
+  }
+
+  function responder(indice) {
+    if (estado.respondida) return;
+    estado.respondida = true;
+
+    const pregunta = estado.preguntas[estado.indice];
+    const acierto = indice === pregunta.correcta;
+    const botones = $$('#opciones .opcion');
+
+    botones.forEach((boton, i) => {
+      boton.disabled = true;
+      if (i === pregunta.correcta) boton.classList.add('correcta');
+      if (i === indice && !acierto) boton.classList.add('incorrecta');
+      if (i === indice) boton.classList.add('elegida');
+    });
+
+    const nivel = pregunta.nivel;
+    estado.porNivel[nivel] = estado.porNivel[nivel] || { aciertos: 0, total: 0 };
+    estado.porNivel[nivel].total += 1;
+
+    const feedback = $('#feedback');
+    feedback.className = 'feedback visible ' + (acierto ? 'bien' : 'mal');
+    if (acierto) {
+      estado.aciertos += 1;
+      estado.porNivel[nivel].aciertos += 1;
+      feedback.innerHTML = '<strong>✔ Correcto</strong><p>' + esc(pregunta.explicacion) + '</p>';
+    } else {
+      estado.falladas.push(pregunta);
+      feedback.innerHTML =
+        '<strong>✘ Incorrecto</strong><p>La respuesta correcta es «' +
+        esc(pregunta.opciones[pregunta.correcta]) + '».<br>' + esc(pregunta.explicacion) + '</p>';
+    }
+
+    actualizarMarcador();
+    const siguiente = $('#siguiente');
+    siguiente.textContent = estado.indice + 1 >= estado.preguntas.length
+      ? 'Ver resultado →'
+      : 'Siguiente pregunta →';
+    siguiente.classList.remove('oculto');
+    $('#reiniciar').classList.remove('oculto');
+  }
+
+  function renderizarResultado() {
+    const total = estado.preguntas.length;
+    const porcentaje = total ? Math.round((estado.aciertos / total) * 100) : 0;
+    $('#barra-progreso').style.width = '100%';
+
+    const emoji = porcentaje >= 90 ? '🏆' : porcentaje >= 70 ? '🎉' : porcentaje >= 50 ? '💪' : '📚';
+    const mensaje = porcentaje >= 90
+      ? 'Excelente dominio del tema.'
+      : porcentaje >= 70
+        ? 'Buen trabajo: repasa los puntos fallados.'
+        : porcentaje >= 50
+          ? 'Vas por buen camino; refuerza el glosario y el complemento.'
+          : 'Vuelve al resumen, al complemento y al glosario antes de reintentar.';
+
+    const desglose = Object.keys(estado.porNivel)
+      .map((nivel) => {
+        const datos = estado.porNivel[nivel];
+        return '<div class="caja"><b>' + datos.aciertos + '/' + datos.total + '</b><span>' + esc(nivel) + '</span></div>';
+      })
+      .join('');
+
+    const falladas = estado.falladas
+      .map(
+        (pregunta) =>
+          '<details><summary>' +
+          esc(pregunta.pregunta) +
+          '</summary><p><strong>Respuesta correcta:</strong> ' +
+          esc(pregunta.opciones[pregunta.correcta]) +
+          '<br>' +
+          esc(pregunta.explicacion) +
+          '</p></details>'
+      )
+      .join('');
+
+    $('#quiz').innerHTML =
+      '<div class="pregunta-card resultado">' +
+        '<div class="emoji">' + emoji + '</div>' +
+        '<h2>' + (porcentaje >= 70 ? '¡Bien hecho!' : 'Sigue practicando') + '</h2>' +
+        '<div class="puntaje">' + estado.aciertos + ' <small>de ' + total + '</small></div>' +
+        '<p>' + porcentaje + '% de respuestas correctas. ' + mensaje + '</p>' +
+        '<div class="desglose">' + desglose + '</div>' +
+        '<div class="quiz-pie" style="justify-content:center; margin-top: 20px;">' +
+          '<button class="btn primario" id="otra-vez">Reiniciar quiz</button>' +
+          '<button class="btn" id="ir-glosario">Repasar glosario</button>' +
+        '</div>' +
+        (falladas
+          ? '<div class="repaso-final"><h3 style="margin:0 0 4px;font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;">Para repasar</h3>' +
+            falladas +
+            '</div>'
+          : '') +
+      '</div>';
+
+    $('#otra-vez').addEventListener('click', () => iniciarQuiz(estado.filtro));
+    $('#ir-glosario').addEventListener('click', () => cambiarVista('glosario'));
+  }
+
+  function cambiarVista(nombre) {
+    $$('.tab').forEach((tab) => tab.classList.toggle('activa', tab.dataset.vista === nombre));
+    $$('.vista').forEach((vista) => vista.classList.toggle('activa', vista.id === 'vista-' + nombre));
+    if (nombre === 'quiz' && !estado.preguntas.length) iniciarQuiz('Todos');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  $$('.tab').forEach((tab) => tab.addEventListener('click', () => cambiarVista(tab.dataset.vista)));
+  $$('.filtro').forEach((boton) => boton.addEventListener('click', () => iniciarQuiz(boton.dataset.nivel)));
+
+  document.addEventListener('keydown', (evento) => {
+    if (!$('#vista-quiz').classList.contains('activa')) return;
+    if (evento.key >= '1' && evento.key <= '4' && !estado.respondida) {
+      const boton = $$('#opciones .opcion')[Number(evento.key) - 1];
+      if (boton) boton.click();
+    }
+    if ((evento.key === 'Enter' || evento.key === 'ArrowRight') && estado.respondida) {
+      const siguiente = $('#siguiente');
+      if (siguiente && !siguiente.classList.contains('oculto')) siguiente.click();
+    }
+  });
+
+  iniciarQuiz('Todos');
+</script>
+</body>
+</html>
